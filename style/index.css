@@ -1,0 +1,107 @@
+@font-face {
+    font-family: "Give You Glory";
+    src: url("../assets/font/Give_You_Glory/GiveYouGlory-Regular.woff2")
+        format("woff2");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "IM Fell English";
+    src: url("../assets/font/IM_Fell_English/IMFellEnglish-Regular.woff2")
+        format("woff2");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+
+@font-face {
+    font-family: "IM Fell English";
+    src: url("../assets/font/IM_Fell_English/IMFellEnglish-Italic.woff2")
+        format("woff2");
+    font-style: italic;
+    font-weight: 400;
+    font-display: swap;
+}
+
+:root {
+    --color-bg: #f5f5f5;
+    --color-panel: #fbfbfb;
+    --color-highlight: #efefef;
+    --color-text: #252525;
+    --color-move-win: #ff0000;
+    --color-grid: #ebebeb;
+
+    color-scheme: light;
+}
+
+[data-theme="dark"] {
+    --color-bg: #121212;
+    --color-panel: #252525;
+    --color-text: #f5f5f5;
+    --color-grid: #222222;
+
+    color-scheme: dark;
+}
+
+* {
+    transition:
+        width 0.2s ease,
+        height 0.2s ease,
+        padding 0.2s ease,
+        background-color 0.2s ease,
+        color 0.2s ease,
+        opacity 0.2s ease;
+}
+
+html {
+    font-size: 62.5%;
+}
+
+body {
+    margin: 0;
+    font-family: "IM Fell English";
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    overflow-x: hidden;
+    overflow-y: hidden;
+}
+
+h1 {
+    font-size: 4.8rem;
+}
+
+p {
+    font-size: 2rem;
+}
+
+input,
+button {
+    background-color: var(--color-panel);
+    border: 1px solid var(--color-text);
+    border-radius: 8px;
+}
+
+input {
+    font-family: "Century Gothic", "Segoe UI", sans-serif;
+    width: 3rem;
+    text-align: center;
+    font-size: 3rem;
+    font-weight: bold;
+    padding: 1rem 1rem;
+}
+
+button {
+    font-family: inherit;
+    font-size: 2rem;
+    border-radius: 8px;
+    padding: 1rem 8rem;
+    cursor: pointer;
+}
+
+button:hover {
+    padding: 1rem 9rem;
+    opacity: 80%;
+}
+
