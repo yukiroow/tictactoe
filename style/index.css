@@ -1,10 +1,9 @@
 @font-face {
-    font-family: "Give You Glory";
+    font-family: "GiveYouGlory";
     src: url("../assets/font/Give_You_Glory/GiveYouGlory-Regular.woff2")
         format("woff2");
     font-style: normal;
     font-weight: 400;
-    font-display: swap;
 }
 
 @font-face {
@@ -13,7 +12,6 @@
         format("woff2");
     font-style: normal;
     font-weight: 400;
-    font-display: swap;
 }
 
 @font-face {
@@ -22,7 +20,6 @@
         format("woff2");
     font-style: italic;
     font-weight: 400;
-    font-display: swap;
 }
 
 :root {
@@ -31,7 +28,7 @@
     --color-highlight: #efefef;
     --color-text: #252525;
     --color-move-win: #ff0000;
-    --color-grid: #ebebeb;
+    --color-grid: #cbcbcb;
     --modal-backdrop: #f5f5f510;
 
     color-scheme: light;
@@ -41,7 +38,7 @@
     --color-bg: #121212;
     --color-panel: #252525;
     --color-text: #f5f5f5;
-    --color-grid: #222222;
+    --color-grid: #303030;
     --modal-backdrop: #12121210;
 
     color-scheme: dark;
@@ -49,13 +46,14 @@
 
 * {
     transition:
-        width 0.2s ease,
+        width 0.65s ease,
         height 0.2s ease,
         padding 0.2s ease,
         background-color 0.2s ease,
         color 0.2s ease,
         opacity 0.2s ease,
-        border 0.2s ease;
+        border 0.2s ease,
+        font-size 0.2s ease;
 }
 
 html {
@@ -73,6 +71,7 @@ body {
 
 h1,
 h2,
+h3,
 p {
     margin: 0;
 }
@@ -83,6 +82,10 @@ h1 {
 
 h2 {
     font-size: 2.4rem;
+}
+
+h3 {
+    font-size: 2rem;
 }
 
 p {

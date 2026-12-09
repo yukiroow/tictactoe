@@ -61,7 +61,7 @@ export class Modal {
         this.noButton.addEventListener("click", close);
 
         this.yesButton.addEventListener("click", (event) => {
-            callback();
+            callback?.();
             showToast("Lobby has been terminated");
             close(event);
         });

@@ -51,11 +51,14 @@ export class TitlePage {
     }
 
     setEvents() {
-        document.addEventListener("keydown", (event) => {
+        this.handleKeyDown = (event) => {
             if (event.key === "Enter") {
+                document.removeEventListener("keydown", this.handleKeyDown);
                 renderPage("menu");
             }
-        });
+        };
+
+        document.addEventListener("keydown", this.handleKeyDown);
     }
 
     createScrollingText() {

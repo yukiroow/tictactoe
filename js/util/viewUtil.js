@@ -18,6 +18,7 @@ export const renderPage = (page) => {
             break;
         case "game":
             new GamePage();
+            break;
     }
 };
 

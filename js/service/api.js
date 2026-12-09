@@ -1,30 +1,45 @@
 import { parseRawBoard } from "../util/boardUtil.js";
 import { generateLobbyCode } from "../util/codeUtil.js";
+import { saveLobbyCodeToStorage } from "./storageService.js";
 
 const API_URL = "http://localhost:8080/TicTacToeServer/tictactoeserver";
 
 export const createGame = async () => {
-    let code = generateLobbyCode();
+    for (let attempt = 0; attempt < 5; attempt++) {
+        const code = generateLobbyCode();
 
-    const response = await fetch(`${API_URL}/createGame?key=${code}`);
-    const created = await response.text();
+        const response = await fetch(
+            `${API_URL}/createGame?key=${encodeURIComponent(code)}`,
+        );
+        const created = (await response.text()).trim();
 
-    if (created === "X") {
-        return true;
+        if (created === "X") {
+            saveLobbyCodeToStorage(code);
+            return true;
+        }
     }
 
     return false;
 };
 
-export const joinGame = async (code) => {
-    if (checkGameStarted) {
+export const joinGame = async (rawCode) => {
+    const code = typeof rawCode === "string" ? rawCode.trim() : "";
+
+    if (!code) {
         return false;
     }
 
-    const response = await fetch(`${API_URL}/createGame?key=${code}`);
-    const joined = await response.text();
+    if (await checkGameStarted(code)) {
+        return false;
+    }
 
-    if (joined === "Y") {
+    const response = await fetch(
+        `${API_URL}/createGame?key=${encodeURIComponent(code)}`,
+    );
+    const joined = (await response.text()).trim();
+
+    if (joined === "O") {
+        saveLobbyCodeToStorage(code);
         return true;
     }
 
@@ -32,19 +47,22 @@ export const joinGame = async (code) => {
 };
 
 export const checkGameStarted = async (code) => {
-    const response = await fetch(`${API_URL}/check?key=${code}`);
-    const started = await response.json();
-
-    if (started) {
-        return true;
+    if (!code) {
+        return false;
     }
 
-    return false;
+    const response = await fetch(
+        `${API_URL}/check?key=${encodeURIComponent(code)}`,
+    );
+
+    return (await response.text()).trim() === "true";
 };
 
 export const getBoardStatus = async (code) => {
-    const response = await fetch(`${API_URL}/board?key=${code}`);
-    const rawBoard = await response.text();
+    const response = await fetch(
+        `${API_URL}/board?key=${encodeURIComponent(code)}`,
+    );
+    const rawBoard = (await response.text()).trim();
 
     if (rawBoard === "[GAME NOT YET STARTED]") {
         return false;
@@ -57,9 +75,9 @@ export const getBoardStatus = async (code) => {
 
 export const makeMove = async (code, tile, yPosition, xPosition) => {
     const response = await fetch(
-        `${API_URL}/move?key=${code}&tile=${tile}&y=${yPosition}&x=${xPosition}`,
+        `${API_URL}/move?key=${encodeURIComponent(code)}&tile=${encodeURIComponent(tile)}&y=${yPosition}&x=${xPosition}`,
     );
-    const moveMade = await response.text();
+    const moveMade = (await response.text()).trim();
 
     if (moveMade === "[TAKEN]") {
         return false;
@@ -69,8 +87,15 @@ export const makeMove = async (code, tile, yPosition, xPosition) => {
 };
 
 export const quitLobby = async (code) => {
-    const response = await fetch(`${API_URL}/reset?key=${code}`);
-    const exited = await response.text();
+    if (!code) {
+        return false;
+    }
+
+    const response = await fetch(
+        `${API_URL}/reset?key=${encodeURIComponent(code)}`,
+        { keepalive: true },
+    );
+    const exited = (await response.text()).trim();
 
     if (exited === "[NO GAME TO RESET]") {
         return false;

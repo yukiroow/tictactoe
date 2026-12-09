@@ -1,3 +1,4 @@
+import { showHelpModal } from "../util/modalUtil.js";
 export class MenuPage {
     constructor() {
         this.initializeElements();
@@ -8,13 +9,43 @@ export class MenuPage {
 
     initializeElements() {
         this.commonContainer = document.getElementById("common-container");
+        this.buttonContainer = document.createElement("div");
+        this.title = document.createElement("h1");
+        this.createLobbyButton = document.createElement("button");
+        this.joinLobbyButton = document.createElement("button");
+        this.howToPlayButton = document.createElement("button");
+        this.bottomDesign = document.createElement("p");
     }
 
     setAttributes() {
+        this.title.textContent = "Main Menu";
+        this.createLobbyButton.textContent = "Create Lobby";
+        this.joinLobbyButton.textContent = "Join Lobby";
+        this.howToPlayButton.textContent = "How to play";
+        this.bottomDesign.textContent = "XOxO";
+
         this.commonContainer.classList.add("game-container");
+        this.buttonContainer.classList.add("button-container");
+        this.howToPlayButton.classList.add("cancel-button");
+        this.bottomDesign.classList.add("bottom-design");
     }
 
-    appendElements() {}
+    appendElements() {
+        this.buttonContainer.append(
+            this.createLobbyButton,
+            this.joinLobbyButton,
+        );
+        this.commonContainer.append(
+            this.title,
+            this.buttonContainer,
+            this.howToPlayButton,
+            this.bottomDesign,
+        );
+    }
 
-    setEvents() {}
+    setEvents() {
+        this.howToPlayButton.addEventListener("click", () => {
+            showHelpModal();
+        });
+    }
 }

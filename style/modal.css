@@ -53,7 +53,7 @@
     position: absolute;
     top: 1rem;
     right: 1rem;
-    font-family: "Give You Glory";
+    font-family: "GiveYouGlory";
     padding: 1rem;
     font-size: 2rem;
     width: 2rem;
@@ -64,6 +64,33 @@
 .x-button:hover {
     width: 2rem;
     opacity: 80%;
+}
+
+.help-modal {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    position: relative;
+    min-width: 30rem;
+    max-width: 50rem;
+    width: 50vw;
+    padding: 2rem 2rem;
+    background-color: var(--color-panel);
+    border-radius: 8px;
+    animation: slideInBottom 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.help-modal.closing {
+    animation: slideOutBottom 0.25s ease-in forwards;
+}
+
+.help-modal .confirm-button {
+    width: 100%;
+}
+
+.help-modal .confirm-button:hover {
+    width: 100%;
+    font-size: 1.7rem;
 }
 
 @keyframes fadeIn {
