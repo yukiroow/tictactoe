@@ -1,5 +1,7 @@
 import { JoinLobbyField } from "../components/JoinLobbyField.js";
 import { renderPage } from "../util/viewUtil.js";
+import { joinGame } from "../service/api.js";
+import { showToast } from "../util/toastUtil.js";
 
 export class JoinLobbyPage {
     constructor() {
@@ -42,6 +44,29 @@ export class JoinLobbyPage {
     }
 
     setEvents() {
+        this.joinButton.addEventListener("click", async () => {
+            this.joinButton.disabled = true;
+
+            let result = false;
+
+            try {
+                result = await joinGame(this.joinLobbyField.getCode());
+            } catch {
+                result = false;
+            }
+
+            if (!result) {
+                this.joinButton.disabled = false;
+                showToast("Invalid lobby code");
+                return;
+            }
+
+            if (result === "SPECTATOR") {
+                showToast("Lobby is full, joining as spectator");
+            }
+
+            renderPage("game");
+        });
         this.returnToMenuButton.addEventListener("click", () => {
             renderPage("menu");
         });

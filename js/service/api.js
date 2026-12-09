@@ -1,6 +1,9 @@
 import { parseRawBoard } from "../util/boardUtil.js";
 import { generateLobbyCode } from "../util/codeUtil.js";
-import { saveLobbyCodeToStorage } from "./storageService.js";
+import {
+    saveLobbyCodeToStorage,
+    savePlayerRole,
+} from "./storageService.js";
 
 const API_URL = "http://localhost:8080/TicTacToeServer/tictactoeserver";
 
@@ -15,6 +18,7 @@ export const createGame = async () => {
 
         if (created === "X") {
             saveLobbyCodeToStorage(code);
+            savePlayerRole("X");
             return true;
         }
     }
@@ -25,12 +29,14 @@ export const createGame = async () => {
 export const joinGame = async (rawCode) => {
     const code = typeof rawCode === "string" ? rawCode.trim() : "";
 
-    if (!code) {
+    if (code.length !== 6) {
         return false;
     }
 
     if (await checkGameStarted(code)) {
-        return false;
+        saveLobbyCodeToStorage(code);
+        savePlayerRole("SPECTATOR");
+        return "SPECTATOR";
     }
 
     const response = await fetch(
@@ -38,9 +44,16 @@ export const joinGame = async (rawCode) => {
     );
     const joined = (await response.text()).trim();
 
-    if (joined === "O") {
+    if (joined === "Y") {
         saveLobbyCodeToStorage(code);
-        return true;
+        savePlayerRole("Y");
+        return "Y";
+    }
+
+    if (joined === "[GAME ALREADY STARTED]") {
+        saveLobbyCodeToStorage(code);
+        savePlayerRole("SPECTATOR");
+        return "SPECTATOR";
     }
 
     return false;

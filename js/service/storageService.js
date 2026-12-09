@@ -8,6 +8,15 @@ export const saveLobbyCodeToStorage = (code) => {
 
 export const clearLobbyCode = () => {
     localStorage.removeItem("lobby-code");
+    localStorage.removeItem("player-role");
+};
+
+export const savePlayerRole = (role) => {
+    localStorage.setItem("player-role", role);
+};
+
+export const getPlayerRole = () => {
+    return localStorage.getItem("player-role");
 };
 
 export const checkIfInLobby = () => {
