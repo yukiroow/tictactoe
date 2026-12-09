@@ -77,6 +77,42 @@
     animation-direction: reverse;
 }
 
+@media (max-width: 768px) {
+    .title-container {
+        width: 94vw;
+        min-width: 0;
+        height: 60vh;
+    }
+
+    .title-pair {
+        padding: 0 3rem;
+    }
+
+    .title-logo {
+        max-width: 26rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .title-container {
+        height: 55vh;
+    }
+
+    .title-pair {
+        padding: 0 2rem;
+        gap: 1.5rem;
+    }
+
+    .title-logo {
+        max-width: 20rem;
+    }
+
+    .scroll-left,
+    .scroll-right {
+        width: 2rem;
+    }
+}
+
 @keyframes marquee {
     0% {
         transform: translate3d(0, 0, 0);

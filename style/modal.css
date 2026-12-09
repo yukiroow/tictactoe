@@ -130,6 +130,56 @@
     font-size: 1.7rem;
 }
 
+@media (max-width: 768px) {
+    .modal {
+        box-sizing: border-box;
+        width: 92vw;
+        min-width: 0;
+    }
+
+    .help-modal {
+        box-sizing: border-box;
+        width: 92vw;
+        min-width: 0;
+        padding: 2.5rem 2rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .modal {
+        width: 94vw;
+        padding: 1.8rem;
+    }
+
+    .help-modal {
+        width: 94vw;
+        max-height: 94vh;
+        gap: 1.2rem;
+        padding: 1.6rem 1.2rem;
+    }
+
+    .help-modal h2 {
+        font-size: 2.2rem;
+    }
+
+    .help-modal .instructions {
+        gap: 1rem;
+    }
+
+    .help-modal .instructions p {
+        font-size: 1.5rem;
+        line-height: 1.35;
+    }
+
+    .help-modal .instructions-list {
+        gap: 1rem;
+    }
+
+    .help-modal .instructions-list li h3 {
+        font-size: 1.8rem;
+    }
+}
+
 @keyframes fadeIn {
     from {
         opacity: 0;

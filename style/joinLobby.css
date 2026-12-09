@@ -62,3 +62,42 @@
 .join-lobby-container .cancel-button {
     margin-top: auto;
 }
+
+@media (max-width: 768px) {
+    .join-lobby-container .join-lobby-field-container {
+        margin-top: 8vh;
+    }
+
+    .lobby-code-input {
+        height: 6rem;
+        font-size: 2.6rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .join-lobby-container .join-lobby-field-container {
+        margin-top: 6vh;
+    }
+
+    .join-lobby-field-container {
+        gap: 1.5rem;
+    }
+
+    .join-lobby-label {
+        font-size: 2rem;
+    }
+
+    .lobby-code-inputs {
+        gap: 0.8rem;
+    }
+
+    .lobby-code-input {
+        height: 5.5rem;
+        font-size: 2.2rem;
+    }
+
+    .join-lobby-container .confirm-button {
+        width: 85%;
+        margin-top: 3rem;
+    }
+}

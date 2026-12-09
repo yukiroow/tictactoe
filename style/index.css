@@ -173,3 +173,19 @@ input {
     background-color: var(--color-text);
     mask: url("../assets/game/moon-icon.svg") no-repeat center / contain;
 }
+
+@media (max-width: 480px) {
+    h1 {
+        font-size: 2.6rem;
+    }
+
+    .theme-selector {
+        width: 3.4rem;
+        height: 3.4rem;
+    }
+
+    .theme-selector:hover {
+        width: 3.4rem;
+        height: 3.4rem;
+    }
+}

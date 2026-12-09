@@ -66,6 +66,19 @@
     }
 }
 
+@media (max-width: 480px) {
+    .spinner {
+        box-sizing: border-box;
+        width: 92vw;
+        min-width: 0;
+        padding: 2.5rem 1.5rem;
+    }
+
+    .spinner-message {
+        font-size: 2rem;
+    }
+}
+
 @media (prefers-reduced-motion: reduce) {
     .spinner-ring {
         animation-duration: 2.4s;

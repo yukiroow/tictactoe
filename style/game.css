@@ -1,3 +1,9 @@
+.game-page-container {
+    height: 92vh;
+    padding: 3rem 2.5rem;
+    gap: 2.5rem;
+}
+
 .scoreboard-container {
     display: flex;
     align-items: center;
@@ -28,12 +34,6 @@
     width: 1px;
     height: 4rem;
     background-color: var(--color-grid);
-}
-
-.game-page-container {
-    height: 92vh;
-    padding: 3rem 2.5rem;
-    gap: 2.5rem;
 }
 
 .game-board {
@@ -142,4 +142,77 @@
 
 .game-page-container .lobby-code-display:hover {
     font-size: 2.2rem;
+}
+
+@media (max-width: 768px) {
+    .game-page-container {
+        box-sizing: border-box;
+        height: 94vh;
+        padding: 2.5rem 2rem;
+        gap: 2rem;
+    }
+
+    .game-board {
+        width: min(84%, 52vh);
+    }
+
+    .scoreboard-mark {
+        width: 4rem;
+        height: 4rem;
+    }
+
+    .scoreboard-player {
+        gap: 1.2rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .game-page-container {
+        height: 96vh;
+        padding: 2rem 1.2rem;
+        gap: 1.6rem;
+    }
+
+    .game-board {
+        width: min(88%, 48vh);
+    }
+
+    .scoreboard-mark {
+        width: 3.4rem;
+        height: 3.4rem;
+    }
+
+    .scoreboard-divider {
+        height: 3rem;
+    }
+
+    .game-page-container .lobby-code-display {
+        padding: 0.7rem 1.1rem;
+        font-size: 1.8rem;
+    }
+
+    .game-page-container .lobby-code-display:hover {
+        font-size: 2rem;
+    }
+
+    .turn-text {
+        font-size: 1.8rem;
+    }
+}
+
+@media (max-height: 500px) {
+    .game-page-container {
+        height: 96vh;
+        padding: 1.5rem 2rem;
+        gap: 1.2rem;
+    }
+
+    .game-board {
+        width: min(62%, 44vh);
+    }
+
+    .scoreboard-mark {
+        width: 3.4rem;
+        height: 3.4rem;
+    }
 }

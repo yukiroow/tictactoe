@@ -31,6 +31,17 @@
     mask: url("../assets/game/toast-icon.svg") no-repeat center / contain;
 }
 
+@media (max-width: 480px) {
+    .toast-container {
+        box-sizing: border-box;
+        width: 94vw;
+        min-width: 0;
+        max-width: none;
+        padding: 1rem 1.5rem;
+        gap: 1.2rem;
+    }
+}
+
 @keyframes toastSlideIn {
     from {
         opacity: 0;
