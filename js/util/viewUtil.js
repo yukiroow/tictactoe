@@ -1,6 +1,7 @@
 import { MenuPage } from "../pages/MenuPage.js";
 import { TitlePage } from "../pages/TitlePage.js";
 import { GamePage } from "../pages/GamePage.js";
+import { CreateLobbyPage } from "../pages/CreateLobbyPage.js";
 
 export const renderPage = (page) => {
     const commonContainer = document.getElementById("common-container");
@@ -18,6 +19,10 @@ export const renderPage = (page) => {
             break;
         case "game":
             new GamePage();
+            break;
+        case "createLobby":
+            zoomBackgroundIn();
+            new CreateLobbyPage();
             break;
     }
 };

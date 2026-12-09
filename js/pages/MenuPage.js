@@ -1,4 +1,5 @@
 import { showHelpModal } from "../util/modalUtil.js";
+import { renderPage } from "../util/viewUtil.js";
 export class MenuPage {
     constructor() {
         this.initializeElements();
@@ -44,6 +45,9 @@ export class MenuPage {
     }
 
     setEvents() {
+        this.createLobbyButton.addEventListener("click", () => {
+            renderPage("createLobby");
+        });
         this.howToPlayButton.addEventListener("click", () => {
             showHelpModal();
         });
