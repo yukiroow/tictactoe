@@ -11,6 +11,7 @@ export class GameTile {
 
     initializeElements() {
         this.container = document.createElement("button");
+        this.markElement = document.createElement("span");
         this.mark = "";
     }
 
@@ -21,9 +22,12 @@ export class GameTile {
             `Board cell ${this.position + 1}`,
         );
         this.container.classList.add("game-tile");
+        this.markElement.classList.add("game-tile-mark");
     }
 
-    appendElements() {}
+    appendElements() {
+        this.container.append(this.markElement);
+    }
 
     setEvents() {}
 
@@ -39,9 +43,9 @@ export class GameTile {
         );
 
         if (mark !== "X" && mark !== "O") {
-            this.container.style.webkitMaskImage = "";
-            this.container.style.maskImage = "";
-            this.container.style.backgroundColor = "transparent";
+            this.markElement.style.webkitMaskImage = "";
+            this.markElement.style.maskImage = "";
+            this.markElement.style.backgroundColor = "transparent";
             this.container.setAttribute(
                 "aria-label",
                 `Board cell ${this.position + 1}`,
@@ -51,9 +55,9 @@ export class GameTile {
 
         const svg = mark === "X" ? getRandomXSVG() : getRandomOSVG();
 
-        this.container.style.webkitMaskImage = `url("${svg}")`;
-        this.container.style.maskImage = `url("${svg}")`;
-        this.container.style.backgroundColor = "var(--color-text)";
+        this.markElement.style.webkitMaskImage = `url("${svg}")`;
+        this.markElement.style.maskImage = `url("${svg}")`;
+        this.markElement.style.backgroundColor = "var(--color-text)";
         this.container.setAttribute(
             "aria-label",
             `Board cell ${this.position + 1}: ${mark}`,

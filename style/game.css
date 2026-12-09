@@ -48,6 +48,12 @@
     font-family: "GiveYouGlory";
     font-size: 5rem;
     cursor: pointer;
+}
+
+.game-tile-mark {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
     -webkit-mask-repeat: no-repeat;
     mask-repeat: no-repeat;
     -webkit-mask-position: center;
