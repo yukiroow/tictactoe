@@ -1,4 +1,4 @@
-export class TitlePage {
+export class GamePage {
     constructor() {
         this.initializeElements();
         this.setAttributes();

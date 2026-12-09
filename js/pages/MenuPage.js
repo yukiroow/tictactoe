@@ -11,7 +11,6 @@ export class MenuPage {
     }
 
     setAttributes() {
-        this.commonContainer.classList = "";
         this.commonContainer.classList.add("game-container");
     }
 

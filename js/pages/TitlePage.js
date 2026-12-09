@@ -1,5 +1,4 @@
-import { zoomBackgroundIn } from "../util/viewUtil.js";
-import { MenuPage } from "./MenuPage.js";
+import { renderPage } from "../util/viewUtil.js";
 
 export class TitlePage {
     constructor() {
@@ -54,9 +53,7 @@ export class TitlePage {
     setEvents() {
         document.addEventListener("keydown", (event) => {
             if (event.key === "Enter") {
-                this.commonContainer.replaceChildren();
-                zoomBackgroundIn();
-                new MenuPage();
+                renderPage("menu");
             }
         });
     }
@@ -65,10 +62,5 @@ export class TitlePage {
         const span = document.createElement("span");
         span.textContent = "tic tac toe tic tac toe tic tac toe";
         return span;
-    }
-
-    render() {
-        const mainContainerRef = document.getElementById("main-container");
-        mainContainerRef.append(this.commonContainer);
     }
 }

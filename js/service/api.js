@@ -1,5 +1,5 @@
 import { parseRawBoard } from "../util/boardUtil.js";
-import { generateLobbyCode } from "../util/keyUtil.js";
+import { generateLobbyCode } from "../util/codeUtil.js";
 
 const API_URL = "http://localhost:8080/TicTacToeServer/tictactoeserver";
 
