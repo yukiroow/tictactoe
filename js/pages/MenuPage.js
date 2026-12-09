@@ -2,6 +2,7 @@ import { showHelpModal } from "../util/modalUtil.js";
 import { renderPage } from "../util/viewUtil.js";
 import { createGame } from "../service/api.js";
 import { showToast } from "../util/toastUtil.js";
+import { Spinner } from "../components/Spinner.js";
 export class MenuPage {
     constructor() {
         this.initializeElements();
@@ -50,6 +51,10 @@ export class MenuPage {
         this.createLobbyButton.addEventListener("click", async () => {
             this.createLobbyButton.disabled = true;
 
+            const spinner = new Spinner();
+
+            spinner.show();
+
             let created = false;
 
             try {
@@ -57,6 +62,8 @@ export class MenuPage {
             } catch {
                 created = false;
             }
+
+            spinner.hide();
 
             if (!created) {
                 this.createLobbyButton.disabled = false;
