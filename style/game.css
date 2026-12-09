@@ -47,6 +47,12 @@
     font-family: "GiveYouGlory";
     font-size: 5rem;
     cursor: pointer;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: 70%;
+    mask-size: 70%;
 }
 
 .game-board .game-tile:nth-child(1),

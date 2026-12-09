@@ -1,7 +1,7 @@
 import { renderPage } from "../util/viewUtil.js";
 import { showModal } from "../util/modalUtil.js";
 import { showToast } from "../util/toastUtil.js";
-import { quitLobby } from "../service/api.js";
+import { getBoardStatus, quitLobby } from "../service/api.js";
 import {
     clearLobbyCode,
     getLobbyCode,
@@ -29,6 +29,9 @@ export class GamePage {
         this.turnText = document.createElement("p");
         this.leaveGameButton = document.createElement("button");
         this.bottomDesign = document.createElement("p");
+        this.boardStatus = null;
+        this.boardPollingInterval = null;
+        this.isCheckingBoardStatus = false;
     }
 
     setAttributes() {
@@ -74,6 +77,7 @@ export class GamePage {
                     "Leave Game",
                     "You will need to re-enter the Lobby Code to spectate again.",
                     () => {
+                        this.stopBoardPolling();
                         clearLobbyCode();
                         renderPage("menu");
                     },
@@ -86,11 +90,68 @@ export class GamePage {
                 "Leave Game",
                 "You will need to create a new Lobby",
                 async () => {
+                    this.stopBoardPolling();
                     await quitLobby(getLobbyCode()).catch(() => {});
                     clearLobbyCode();
                     renderPage("menu");
                 },
             );
+        });
+
+        this.startBoardPolling();
+    }
+
+    startBoardPolling() {
+        if (this.boardPollingInterval || !getLobbyCode()) {
+            return;
+        }
+
+        this.boardPollingInterval = setInterval(async () => {
+            if (
+                this.isCheckingBoardStatus ||
+                document.querySelector(".modal-container")
+            ) {
+                return;
+            }
+
+            this.isCheckingBoardStatus = true;
+
+            let board = false;
+
+            try {
+                board = await getBoardStatus(getLobbyCode());
+            } catch {
+                board = false;
+            }
+
+            this.isCheckingBoardStatus = false;
+
+            if (
+                !this.boardPollingInterval ||
+                document.querySelector(".modal-container")
+            ) {
+                return;
+            }
+
+            if (!board) {
+                return;
+            }
+
+            this.boardStatus = board;
+            this.renderBoard(board);
+        }, 1000);
+    }
+
+    stopBoardPolling() {
+        clearInterval(this.boardPollingInterval);
+        this.boardPollingInterval = null;
+    }
+
+    renderBoard(board) {
+        board.forEach((row, yPosition) => {
+            row.forEach((mark, xPosition) => {
+                this.gameTiles[yPosition * 3 + xPosition].setMark(mark);
+            });
         });
     }
 }

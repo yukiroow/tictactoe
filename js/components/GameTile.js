@@ -1,3 +1,5 @@
+import { getRandomOSVG, getRandomXSVG } from "../util/assetUtil.js";
+
 export class GameTile {
     constructor(position = 0) {
         this.position = position;
@@ -9,6 +11,7 @@ export class GameTile {
 
     initializeElements() {
         this.container = document.createElement("button");
+        this.mark = "";
     }
 
     setAttributes() {
@@ -23,4 +26,33 @@ export class GameTile {
     appendElements() {}
 
     setEvents() {}
+
+    setMark(mark) {
+        if (this.mark === mark) {
+            return;
+        }
+
+        this.mark = mark;
+
+        if (mark !== "X" && mark !== "O") {
+            this.container.style.webkitMaskImage = "";
+            this.container.style.maskImage = "";
+            this.container.style.backgroundColor = "transparent";
+            this.container.setAttribute(
+                "aria-label",
+                `Board cell ${this.position + 1}`,
+            );
+            return;
+        }
+
+        const svg = mark === "X" ? getRandomXSVG() : getRandomOSVG();
+
+        this.container.style.webkitMaskImage = `url("${svg}")`;
+        this.container.style.maskImage = `url("${svg}")`;
+        this.container.style.backgroundColor = "var(--color-text)";
+        this.container.setAttribute(
+            "aria-label",
+            `Board cell ${this.position + 1}: ${mark}`,
+        );
+    }
 }
