@@ -1,5 +1,9 @@
 import { ThemeSwitcher } from "./components/ThemeSwitcher.js";
-import { catchReloadEvent, handlePageHide } from "./util/reloadUtil.js";
+import {
+    catchRefreshShortcut,
+    catchReloadEvent,
+    handlePageHide,
+} from "./util/reloadUtil.js";
 import { setInitialTheme } from "./util/themeUtil.js";
 import { renderPage } from "./util/viewUtil.js";
 
@@ -15,6 +19,7 @@ const init = () => {
     mainContainerRef.append(commonContainer);
     window.addEventListener('beforeunload', catchReloadEvent);
     window.addEventListener('pagehide', handlePageHide);
+    window.addEventListener('keydown', catchRefreshShortcut);
 };
 
 init();
