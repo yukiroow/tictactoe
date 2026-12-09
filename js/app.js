@@ -1,3 +1,3 @@
-import { checkGameStarted, createGame, getBoardStatus } from "./service/api.js";
+import { showToast } from "./util/viewUtil.js";
 
-getBoardStatus("");
+showToast("Hello");
