@@ -1,4 +1,10 @@
 import { renderPage } from "../util/viewUtil.js";
+import { showModal } from "../util/modalUtil.js";
+import { quitLobby } from "../service/api.js";
+import {
+    clearLobbyCode,
+    getLobbyCode,
+} from "../service/storageService.js";
 import { ClickableLobbyCode } from "../components/ClickableLobbyCode.js";
 
 export class CreateLobbyPage {
@@ -48,7 +54,15 @@ export class CreateLobbyPage {
 
     setEvents() {
         this.cancelButton.addEventListener("click", () => {
-            renderPage("menu");
+            showModal(
+                "Cancel Lobby",
+                "You will need to create a new Lobby",
+                async () => {
+                    await quitLobby(getLobbyCode()).catch(() => {});
+                    clearLobbyCode();
+                    renderPage("menu");
+                },
+            );
         });
     }
 }

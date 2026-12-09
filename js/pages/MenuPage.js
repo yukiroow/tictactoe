@@ -1,5 +1,7 @@
 import { showHelpModal } from "../util/modalUtil.js";
 import { renderPage } from "../util/viewUtil.js";
+import { createGame } from "../service/api.js";
+import { showToast } from "../util/toastUtil.js";
 export class MenuPage {
     constructor() {
         this.initializeElements();
@@ -45,7 +47,23 @@ export class MenuPage {
     }
 
     setEvents() {
-        this.createLobbyButton.addEventListener("click", () => {
+        this.createLobbyButton.addEventListener("click", async () => {
+            this.createLobbyButton.disabled = true;
+
+            let created = false;
+
+            try {
+                created = await createGame();
+            } catch {
+                created = false;
+            }
+
+            if (!created) {
+                this.createLobbyButton.disabled = false;
+                showToast("Failed to create lobby, please try again");
+                return;
+            }
+
             renderPage("createLobby");
         });
         this.joinLobbyButton.addEventListener("click", () => {

@@ -1,4 +1,5 @@
 import { showToast } from "../util/toastUtil.js";
+import { getLobbyCode } from "../service/storageService.js";
 
 export class ClickableLobbyCode {
     constructor() {
@@ -16,7 +17,7 @@ export class ClickableLobbyCode {
 
     setAttributes() {
         this.label.textContent = "Lobby Code";
-        this.codeDisplay.textContent = "ZJKQML";
+        this.codeDisplay.textContent = getLobbyCode();
         this.codeDisplay.type = "button";
         this.codeDisplay.setAttribute("aria-label", "Copy lobby code");
 
