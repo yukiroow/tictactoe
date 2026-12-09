@@ -10,10 +10,11 @@
     border: 1px dashed var(--color-text);
     border-left: 0;
     border-radius: 0px 8px 8px 0px;
-    padding: 0rem 2rem;
+    padding: 1rem 2rem;
     text-align: left;
     gap: 2rem;
     z-index: 3000;
+    align-items: center;
 
     animation: toastSlideIn 0.35s cubic-bezier(0.21, 1.02, 0.73, 1) forwards;
 }

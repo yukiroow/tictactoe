@@ -32,6 +32,7 @@
     --color-text: #252525;
     --color-move-win: #ff0000;
     --color-grid: #ebebeb;
+    --modal-backdrop: #f5f5f510;
 
     color-scheme: light;
 }
@@ -41,6 +42,7 @@
     --color-panel: #252525;
     --color-text: #f5f5f5;
     --color-grid: #222222;
+    --modal-backdrop: #12121210;
 
     color-scheme: dark;
 }
@@ -52,7 +54,8 @@
         padding 0.2s ease,
         background-color 0.2s ease,
         color 0.2s ease,
-        opacity 0.2s ease;
+        opacity 0.2s ease,
+        border 0.2s ease;
 }
 
 html {
@@ -68,18 +71,28 @@ body {
     overflow-y: hidden;
 }
 
+h1,
+h2,
+p {
+    margin: 0;
+}
+
 h1 {
-    font-size: 4.8rem;
+    font-size: 3.6rem;
+}
+
+h2 {
+    font-size: 2.4rem;
 }
 
 p {
-    font-size: 2rem;
+    font-size: 1.6rem;
 }
 
 input,
-button {
+.confirm-button {
     background-color: var(--color-panel);
-    border: 1px solid var(--color-text);
+    border: 1px dashed var(--color-text);
     border-radius: 8px;
 }
 
@@ -92,16 +105,35 @@ input {
     padding: 1rem 1rem;
 }
 
-button {
+.confirm-button {
     font-family: inherit;
-    font-size: 2rem;
+    font-size: 1.6rem;
     border-radius: 8px;
-    padding: 1rem 8rem;
+    width: 10rem;
+    padding: 1rem 1rem;
     cursor: pointer;
 }
 
-button:hover {
-    padding: 1rem 9rem;
-    opacity: 80%;
+.confirm-button:hover {
+    width: 11rem;
+    color: var(--color-move-win);
+    border-color: var(--color-move-win);
 }
 
+.cancel-button {
+    font-family: inherit;
+    font-size: 1.6rem;
+    color: var(--color-text);
+    background-color: var(--color-panel);
+    border: 0px dashed var(--color-move-win);
+    width: 10rem;
+    padding: 1rem 1rem;
+    border-radius: 8px;
+    cursor: pointer;
+    border: none;
+}
+
+.cancel-button:hover {
+    width: 11rem;
+    opacity: 80%;
+}

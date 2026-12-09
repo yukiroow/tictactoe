@@ -1,0 +1,107 @@
+.modal-background {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    background-color: var(--modal-backdrop);
+    backdrop-filter: blur(1px);
+    z-index: 2000;
+}
+
+.modal-container {
+    position: fixed;
+    width: 100vw;
+    height: 100vh;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 3000;
+    animation: fadeIn 0.3s ease-out forwards;
+}
+
+.modal-background.closing {
+    animation: fadeOut 0.25s ease-in forwards;
+}
+
+.modal {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    position: relative;
+    min-width: 20rem;
+    max-width: 30rem;
+    width: 40vw;
+    padding: 2rem 2rem;
+    background-color: var(--color-panel);
+    border-radius: 8px;
+    animation: slideInBottom 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.modal.closing {
+    animation: slideOutBottom 0.25s ease-in forwards;
+}
+
+.modal .actions {
+    display: flex;
+    gap: 1rem;
+    justify-content: end;
+}
+
+.x-button {
+    all: unset;
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    font-family: "Give You Glory";
+    padding: 1rem;
+    font-size: 2rem;
+    width: 2rem;
+    cursor: pointer;
+    border: 0;
+}
+
+.x-button:hover {
+    width: 2rem;
+    opacity: 80%;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes fadeOut {
+    from {
+        opacity: 1;
+    }
+    to {
+        opacity: 0;
+    }
+}
+
+@keyframes slideInBottom {
+    from {
+        opacity: 0;
+        transform: translateY(100vh);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+@keyframes slideOutBottom {
+    from {
+        opacity: 1;
+        transform: translateY(0);
+    }
+    to {
+        opacity: 0;
+        transform: translateY(100vh);
+    }
+}

@@ -1,3 +1,5 @@
-import { showToast } from "./util/viewUtil.js";
+import { showModal } from "./util/modalUtil.js";
 
-showToast("Hello");
+showModal("Leave Lobby", "Are you sure you want to leave the lobby?", () =>
+    alert("Yep"),
+);
