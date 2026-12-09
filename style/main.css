@@ -28,6 +28,7 @@
 
 .button-container button:hover {
     font-size: 3rem;
+    font-weight: 900;
     border: 1px dashed var(--color-text);
 }
 
