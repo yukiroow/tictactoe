@@ -1,6 +1,7 @@
 import { renderPage } from "../util/viewUtil.js";
 import { showModal } from "../util/modalUtil.js";
-import { checkGameStarted, quitLobby } from "../service/api.js";
+import { quitLobby } from "../service/api.js";
+import { GameManager } from "../service/GameManager.js";
 import {
     clearLobbyCode,
     getLobbyCode,
@@ -24,8 +25,7 @@ export class CreateLobbyPage {
         this.waitingText = document.createElement("p");
         this.cancelButton = document.createElement("button");
         this.bottomDesign = document.createElement("p");
-        this.pollingInterval = null;
-        this.isCheckingGameStarted = false;
+        this.gameManager = new GameManager();
     }
 
     setAttributes() {
@@ -60,7 +60,7 @@ export class CreateLobbyPage {
                 "Cancel Lobby",
                 "You will need to create a new Lobby",
                 async () => {
-                    this.stopPolling();
+                    this.gameManager.stopLobbyPolling();
                     await quitLobby(getLobbyCode()).catch(() => {});
                     clearLobbyCode();
                     renderPage("menu");
@@ -68,50 +68,8 @@ export class CreateLobbyPage {
             );
         });
 
-        this.startPolling();
-    }
-
-    startPolling() {
-        if (this.pollingInterval || !getLobbyCode()) {
-            return;
-        }
-
-        this.pollingInterval = setInterval(async () => {
-            if (
-                this.isCheckingGameStarted ||
-                document.querySelector(".modal-container")
-            ) {
-                return;
-            }
-
-            this.isCheckingGameStarted = true;
-
-            let started = false;
-
-            try {
-                started = await checkGameStarted(getLobbyCode());
-            } catch {
-                started = false;
-            }
-
-            this.isCheckingGameStarted = false;
-
-            if (
-                !this.pollingInterval ||
-                document.querySelector(".modal-container")
-            ) {
-                return;
-            }
-
-            if (started) {
-                this.stopPolling();
-                renderPage("game");
-            }
-        }, 1000);
-    }
-
-    stopPolling() {
-        clearInterval(this.pollingInterval);
-        this.pollingInterval = null;
+        this.gameManager.startLobbyPolling(() => {
+            renderPage("game");
+        });
     }
 }

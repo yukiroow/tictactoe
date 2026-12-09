@@ -1,7 +1,8 @@
 import { renderPage } from "../util/viewUtil.js";
 import { showModal } from "../util/modalUtil.js";
 import { showToast } from "../util/toastUtil.js";
-import { getBoardStatus, makeMove, quitLobby } from "../service/api.js";
+import { makeMove, quitLobby } from "../service/api.js";
+import { GameManager } from "../service/GameManager.js";
 import {
     clearLobbyCode,
     getLobbyCode,
@@ -9,6 +10,7 @@ import {
 } from "../service/storageService.js";
 import { Scoreboard } from "../components/Scoreboard.js";
 import { GameTile } from "../components/GameTile.js";
+import { ClickableLobbyCode } from "../components/ClickableLobbyCode.js";
 import { getRandomOSVG, getRandomXSVG } from "../util/assetUtil.js";
 
 export class GamePage {
@@ -22,6 +24,7 @@ export class GamePage {
     initializeElements() {
         this.commonContainer = document.getElementById("common-container");
         this.scoreboard = new Scoreboard();
+        this.clickableLobbyCode = new ClickableLobbyCode();
         this.gameBoard = document.createElement("div");
         this.gameTiles = Array.from(
             { length: 9 },
@@ -31,8 +34,7 @@ export class GamePage {
         this.leaveGameButton = document.createElement("button");
         this.bottomDesign = document.createElement("p");
         this.boardStatus = null;
-        this.boardPollingInterval = null;
-        this.isCheckingBoardStatus = false;
+        this.gameManager = new GameManager();
         this.isMakingMove = false;
     }
 
@@ -55,6 +57,7 @@ export class GamePage {
         );
         this.commonContainer.append(
             this.scoreboard.container,
+            this.clickableLobbyCode.container,
             this.gameBoard,
             this.turnText,
             this.leaveGameButton,
@@ -117,7 +120,7 @@ export class GamePage {
                         return;
                     }
 
-                    await this.checkBoardStatus();
+                    await this.gameManager.checkBoardStatus();
                 } catch {
                     showToast("Failed to make a move");
                 } finally {
@@ -132,7 +135,7 @@ export class GamePage {
                     "Leave Game",
                     "You will need to re-enter the Lobby Code to spectate again.",
                     () => {
-                        this.stopBoardPolling();
+                        this.gameManager.stopBoardPolling();
                         clearLobbyCode();
                         renderPage("menu");
                     },
@@ -145,7 +148,7 @@ export class GamePage {
                 "Leave Game",
                 "You will need to create a new Lobby",
                 async () => {
-                    this.stopBoardPolling();
+                    this.gameManager.stopBoardPolling();
                     await quitLobby(getLobbyCode()).catch(() => {});
                     clearLobbyCode();
                     renderPage("menu");
@@ -154,69 +157,22 @@ export class GamePage {
         });
 
         this.updateTurnText();
-        this.startBoardPolling();
-    }
-
-    startBoardPolling() {
-        if (this.boardPollingInterval || !getLobbyCode()) {
-            return;
-        }
-
-        this.boardPollingInterval = setInterval(() => {
-            this.checkBoardStatus();
-        }, 1000);
-    }
-
-    async checkBoardStatus() {
-        if (
-            this.isCheckingBoardStatus ||
-            document.querySelector(".modal-container")
-        ) {
-            return;
-        }
-
-        this.isCheckingBoardStatus = true;
-
-        let board = false;
-        let requestFailed = false;
-
-        try {
-            board = await getBoardStatus(getLobbyCode());
-        } catch {
-            requestFailed = true;
-        }
-
-        this.isCheckingBoardStatus = false;
-
-        if (
-            !this.boardPollingInterval ||
-            document.querySelector(".modal-container")
-        ) {
-            return;
-        }
-
-        if (!board) {
-            if (!requestFailed) {
+        this.gameManager.startBoardPolling(
+            (board) => {
+                this.boardStatus = board;
+                this.renderBoard(board);
+            },
+            () => {
                 this.handleLobbyEnded();
-            }
-
-            return;
-        }
-
-        this.boardStatus = board;
-        this.renderBoard(board);
+            },
+        );
     }
 
     handleLobbyEnded() {
-        this.stopBoardPolling();
+        this.gameManager.stopBoardPolling();
         clearLobbyCode();
         showToast("Lobby has been terminated");
         renderPage("menu");
-    }
-
-    stopBoardPolling() {
-        clearInterval(this.boardPollingInterval);
-        this.boardPollingInterval = null;
     }
 
     renderBoard(board) {
