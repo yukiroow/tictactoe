@@ -178,11 +178,12 @@ export class GamePage {
         this.isCheckingBoardStatus = true;
 
         let board = false;
+        let requestFailed = false;
 
         try {
             board = await getBoardStatus(getLobbyCode());
         } catch {
-            board = false;
+            requestFailed = true;
         }
 
         this.isCheckingBoardStatus = false;
@@ -195,11 +196,22 @@ export class GamePage {
         }
 
         if (!board) {
+            if (!requestFailed) {
+                this.handleLobbyEnded();
+            }
+
             return;
         }
 
         this.boardStatus = board;
         this.renderBoard(board);
+    }
+
+    handleLobbyEnded() {
+        this.stopBoardPolling();
+        clearLobbyCode();
+        showToast("Lobby has been terminated");
+        renderPage("menu");
     }
 
     stopBoardPolling() {
