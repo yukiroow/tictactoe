@@ -48,6 +48,27 @@ export class MenuPage {
     }
 
     setEvents() {
+        this.removeEscapeListener = () => {
+            document.removeEventListener(
+                "keydown",
+                this.handleEscapeKeyDown,
+            );
+        };
+
+        this.handleEscapeKeyDown = (event) => {
+            if (
+                event.key !== "Escape" ||
+                document.querySelector(".modal-container, .spinner-container")
+            ) {
+                return;
+            }
+
+            this.removeEscapeListener();
+            renderPage("title");
+        };
+
+        document.addEventListener("keydown", this.handleEscapeKeyDown);
+
         this.createLobbyButton.addEventListener("click", async () => {
             this.createLobbyButton.disabled = true;
 
@@ -71,9 +92,11 @@ export class MenuPage {
                 return;
             }
 
+            this.removeEscapeListener();
             renderPage("createLobby");
         });
         this.joinLobbyButton.addEventListener("click", () => {
+            this.removeEscapeListener();
             renderPage("joinLobby");
         });
         this.howToPlayButton.addEventListener("click", () => {
