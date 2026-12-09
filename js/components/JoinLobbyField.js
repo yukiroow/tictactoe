@@ -66,9 +66,7 @@ export class JoinLobbyField {
             input.addEventListener("paste", (event) => {
                 event.preventDefault();
 
-                const text = (
-                    event.clipboardData?.getData("text") ?? ""
-                )
+                const text = (event.clipboardData?.getData("text") ?? "")
                     .toUpperCase()
                     .replace(/[^A-Z0-9]/g, "");
 

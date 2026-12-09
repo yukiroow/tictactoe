@@ -30,7 +30,7 @@ export class TitlePage {
         this.titlePair.classList.add("title-pair");
         this.titleLogo.classList.add("title-logo");
 
-        this.description.textContent = "Press [Enter] to start";
+        this.description.textContent = "Tap or press [Enter] to start";
     }
 
     appendElements() {
@@ -51,14 +51,27 @@ export class TitlePage {
     }
 
     setEvents() {
+        this.startGame = () => {
+            document.removeEventListener("keydown", this.handleKeyDown);
+            this.commonContainer.removeEventListener(
+                "click",
+                this.handleClick,
+            );
+            renderPage("menu");
+        };
+
         this.handleKeyDown = (event) => {
             if (event.key === "Enter") {
-                document.removeEventListener("keydown", this.handleKeyDown);
-                renderPage("menu");
+                this.startGame();
             }
         };
 
+        this.handleClick = () => {
+            this.startGame();
+        };
+
         document.addEventListener("keydown", this.handleKeyDown);
+        this.commonContainer.addEventListener("click", this.handleClick);
     }
 
     createScrollingText() {

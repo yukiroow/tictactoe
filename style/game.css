@@ -30,12 +30,18 @@
     background-color: var(--color-grid);
 }
 
+.game-page-container {
+    height: 92vh;
+    padding: 3rem 2.5rem;
+    gap: 2.5rem;
+}
+
 .game-board {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     grid-template-rows: repeat(3, 1fr);
     align-self: center;
-    width: 80%;
+    width: min(72%, 52vh);
     aspect-ratio: 1;
 }
 
