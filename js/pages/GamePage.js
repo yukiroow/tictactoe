@@ -353,10 +353,15 @@ export class GamePage {
                     this.gameManager.stopBoardPolling();
                     this.turnText.textContent =
                         "waiting for the other player";
-                    this.gameManager.startPlayAgainPolling(() => {
-                        this.gameManager.stopBoardPolling();
-                        renderPage("game");
-                    });
+                    this.gameManager.startPlayAgainPolling(
+                        () => {
+                            this.gameManager.stopBoardPolling();
+                            renderPage("game");
+                        },
+                        () => {
+                            this.handleLobbyEnded();
+                        },
+                    );
                 },
                 "",
                 () => {

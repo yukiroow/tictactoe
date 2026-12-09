@@ -55,7 +55,7 @@ export class JoinLobbyPage {
                 result = false;
             }
 
-            if (!result) {
+            if (result !== "O" && result !== "SPECTATOR") {
                 this.joinButton.disabled = false;
                 showToast("Invalid lobby code");
                 return;

@@ -75,6 +75,10 @@ export const joinGame = async (rawCode) => {
         return "SPECTATOR";
     }
 
+    if (joined === "X") {
+        return "X";
+    }
+
     return false;
 };
 

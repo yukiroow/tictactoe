@@ -1,24 +1,24 @@
 export const getLobbyCode = () => {
-    return localStorage.getItem("lobby-code");
+    return sessionStorage.getItem("lobby-code");
 };
 
 export const saveLobbyCodeToStorage = (code) => {
-    localStorage.setItem("lobby-code", code);
+    sessionStorage.setItem("lobby-code", code);
 };
 
 export const clearLobbyCode = () => {
-    localStorage.removeItem("lobby-code");
-    localStorage.removeItem("player-role");
-    localStorage.removeItem("lobby-scores");
+    sessionStorage.removeItem("lobby-code");
+    sessionStorage.removeItem("player-role");
+    sessionStorage.removeItem("lobby-scores");
 };
 
 export const saveLobbyScores = (scores) => {
-    localStorage.setItem("lobby-scores", JSON.stringify(scores));
+    sessionStorage.setItem("lobby-scores", JSON.stringify(scores));
 };
 
 export const getLobbyScores = () => {
     try {
-        const scores = JSON.parse(localStorage.getItem("lobby-scores"));
+        const scores = JSON.parse(sessionStorage.getItem("lobby-scores"));
 
         return { X: scores?.X || 0, O: scores?.O || 0 };
     } catch {
@@ -27,15 +27,15 @@ export const getLobbyScores = () => {
 };
 
 export const savePlayerRole = (role) => {
-    localStorage.setItem("player-role", role);
+    sessionStorage.setItem("player-role", role);
 };
 
 export const getPlayerRole = () => {
-    return localStorage.getItem("player-role");
+    return sessionStorage.getItem("player-role");
 };
 
 export const checkIfInLobby = () => {
-    const lobbyCode = localStorage.getItem("lobby-code");
+    const lobbyCode = sessionStorage.getItem("lobby-code");
     if (lobbyCode) {
         return true;
     }

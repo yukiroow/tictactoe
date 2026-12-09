@@ -1,4 +1,9 @@
-import { checkGameStarted, getBoardStatus, joinGame } from "./api.js";
+import {
+    checkGameStarted,
+    getBoardStatus,
+    joinGame,
+    quitLobby,
+} from "./api.js";
 import { getLobbyCode } from "./storageService.js";
 
 export class GameManager {
@@ -14,6 +19,7 @@ export class GameManager {
         this.onBoardUpdate = null;
         this.onGameNotStarted = null;
         this.onPlayAgainJoined = null;
+        this.onPlayAgainTerminated = null;
     }
 
     startLobbyPolling(onGameStarted) {
@@ -131,12 +137,13 @@ export class GameManager {
         this.onGameNotStarted = null;
     }
 
-    startPlayAgainPolling(onPlayAgainJoined) {
+    startPlayAgainPolling(onPlayAgainJoined, onPlayAgainTerminated) {
         if (this.playAgainPollingInterval || !getLobbyCode()) {
             return;
         }
 
         this.onPlayAgainJoined = onPlayAgainJoined;
+        this.onPlayAgainTerminated = onPlayAgainTerminated;
         this.consecutiveFalseChecks = 0;
 
         this.playAgainPollingInterval = setInterval(async () => {
@@ -193,10 +200,22 @@ export class GameManager {
             this.isCheckingPlayAgain = false;
 
             if (
-                result !== "O" ||
                 !this.playAgainPollingInterval ||
                 document.querySelector(".modal-container")
             ) {
+                return;
+            }
+
+            if (result === "X") {
+                const onPlayAgainTerminated = this.onPlayAgainTerminated;
+
+                this.stopPlayAgainPolling();
+                await quitLobby(getLobbyCode()).catch(() => {});
+                onPlayAgainTerminated?.();
+                return;
+            }
+
+            if (result !== "O") {
                 return;
             }
 
@@ -212,6 +231,7 @@ export class GameManager {
         this.playAgainPollingInterval = null;
         this.consecutiveFalseChecks = 0;
         this.onPlayAgainJoined = null;
+        this.onPlayAgainTerminated = null;
     }
 
     getWinningLine(board) {
