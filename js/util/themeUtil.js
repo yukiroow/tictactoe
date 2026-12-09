@@ -7,7 +7,6 @@ export const toggleTheme = () => {
         return "light";
     }
 
-    // Invert the existing theme
     const newTheme = currentTheme === "light" ? "dark" : "light";
     localStorage.setItem("data-theme", newTheme);
     document.documentElement.setAttribute("data-theme", newTheme);
@@ -17,4 +16,16 @@ export const toggleTheme = () => {
 
 export const getCurrentTheme = () => {
     return localStorage.getItem("data-theme");
+};
+
+export const setInitialTheme = () => {
+    const currentTheme = localStorage.getItem("data-theme");
+
+    if (!currentTheme) {
+        localStorage.setItem("data-theme", "light");
+        document.documentElement.setAttribute("data-theme", "light");
+        return;
+    }
+
+    document.documentElement.setAttribute("data-theme", currentTheme);
 };
