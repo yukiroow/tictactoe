@@ -1,7 +1,7 @@
 import { renderPage } from "../util/viewUtil.js";
 import { showModal } from "../util/modalUtil.js";
 import { showToast } from "../util/toastUtil.js";
-import { getBoardStatus, quitLobby } from "../service/api.js";
+import { getBoardStatus, makeMove, quitLobby } from "../service/api.js";
 import {
     clearLobbyCode,
     getLobbyCode,
@@ -9,6 +9,7 @@ import {
 } from "../service/storageService.js";
 import { Scoreboard } from "../components/Scoreboard.js";
 import { GameTile } from "../components/GameTile.js";
+import { getRandomOSVG, getRandomXSVG } from "../util/assetUtil.js";
 
 export class GamePage {
     constructor() {
@@ -32,6 +33,7 @@ export class GamePage {
         this.boardStatus = null;
         this.boardPollingInterval = null;
         this.isCheckingBoardStatus = false;
+        this.isMakingMove = false;
     }
 
     setAttributes() {
@@ -71,6 +73,59 @@ export class GamePage {
             showToast("Joined the lobby as a Spectator");
         }
 
+        if (role === "X") {
+            this.gameBoard.style.setProperty(
+                "--hover-mark",
+                `url("${getRandomXSVG()}")`,
+            );
+        } else if (role === "O") {
+            this.gameBoard.style.setProperty(
+                "--hover-mark",
+                `url("${getRandomOSVG()}")`,
+            );
+        }
+
+        this.gameTiles.forEach((gameTile) => {
+            gameTile.container.addEventListener("click", async () => {
+                if (this.isMakingMove || (role !== "X" && role !== "O")) {
+                    return;
+                }
+
+                const currentTurn = this.boardStatus
+                    ? this.getCurrentTurn(this.boardStatus)
+                    : "X";
+
+                if (currentTurn !== role) {
+                    return;
+                }
+
+                const yPosition = Math.floor(gameTile.position / 3);
+                const xPosition = gameTile.position % 3;
+
+                this.isMakingMove = true;
+
+                try {
+                    const moved = await makeMove(
+                        getLobbyCode(),
+                        role,
+                        yPosition,
+                        xPosition,
+                    );
+
+                    if (!moved) {
+                        showToast("This tile is already taken");
+                        return;
+                    }
+
+                    await this.checkBoardStatus();
+                } catch {
+                    showToast("Failed to make a move");
+                } finally {
+                    this.isMakingMove = false;
+                }
+            });
+        });
+
         this.leaveGameButton.addEventListener("click", () => {
             if (role === "SPECTATOR") {
                 showModal(
@@ -98,6 +153,7 @@ export class GamePage {
             );
         });
 
+        this.updateTurnText();
         this.startBoardPolling();
     }
 
@@ -106,40 +162,44 @@ export class GamePage {
             return;
         }
 
-        this.boardPollingInterval = setInterval(async () => {
-            if (
-                this.isCheckingBoardStatus ||
-                document.querySelector(".modal-container")
-            ) {
-                return;
-            }
-
-            this.isCheckingBoardStatus = true;
-
-            let board = false;
-
-            try {
-                board = await getBoardStatus(getLobbyCode());
-            } catch {
-                board = false;
-            }
-
-            this.isCheckingBoardStatus = false;
-
-            if (
-                !this.boardPollingInterval ||
-                document.querySelector(".modal-container")
-            ) {
-                return;
-            }
-
-            if (!board) {
-                return;
-            }
-
-            this.boardStatus = board;
-            this.renderBoard(board);
+        this.boardPollingInterval = setInterval(() => {
+            this.checkBoardStatus();
         }, 1000);
+    }
+
+    async checkBoardStatus() {
+        if (
+            this.isCheckingBoardStatus ||
+            document.querySelector(".modal-container")
+        ) {
+            return;
+        }
+
+        this.isCheckingBoardStatus = true;
+
+        let board = false;
+
+        try {
+            board = await getBoardStatus(getLobbyCode());
+        } catch {
+            board = false;
+        }
+
+        this.isCheckingBoardStatus = false;
+
+        if (
+            !this.boardPollingInterval ||
+            document.querySelector(".modal-container")
+        ) {
+            return;
+        }
+
+        if (!board) {
+            return;
+        }
+
+        this.boardStatus = board;
+        this.renderBoard(board);
     }
 
     stopBoardPolling() {
@@ -152,6 +212,29 @@ export class GamePage {
             row.forEach((mark, xPosition) => {
                 this.gameTiles[yPosition * 3 + xPosition].setMark(mark);
             });
+        });
+        this.updateTurnText(board);
+    }
+
+    getCurrentTurn(board) {
+        const marks = board.flat();
+        const xCount = marks.filter((mark) => mark === "X").length;
+        const oCount = marks.filter((mark) => mark === "O").length;
+
+        return xCount > oCount ? "O" : "X";
+    }
+
+    updateTurnText(board = this.boardStatus) {
+        const currentTurn = board ? this.getCurrentTurn(board) : "X";
+        const role = getPlayerRole();
+        const isPlayerTurn = role === currentTurn;
+
+        this.turnText.textContent = isPlayerTurn
+            ? "Your turn to move"
+            : `${currentTurn}'s turn to move`;
+
+        this.gameTiles.forEach((gameTile) => {
+            gameTile.container.disabled = !isPlayerTurn;
         });
     }
 }

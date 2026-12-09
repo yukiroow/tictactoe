@@ -40,6 +40,7 @@
 }
 
 .game-tile {
+    position: relative;
     padding: 0;
     border: 0;
     background-color: transparent;
@@ -51,8 +52,29 @@
     mask-repeat: no-repeat;
     -webkit-mask-position: center;
     mask-position: center;
-    -webkit-mask-size: 70%;
-    mask-size: 70%;
+    -webkit-mask-size: 55% 55%;
+    mask-size: 55% 55%;
+}
+
+.game-tile::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background-color: var(--color-text);
+    opacity: 0;
+    pointer-events: none;
+    -webkit-mask-image: var(--hover-mark);
+    mask-image: var(--hover-mark);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: 40% 40%;
+    mask-size: 40% 40%;
+}
+
+.game-tile:not(.occupied):not(:disabled):hover::after {
+    opacity: 0.35;
 }
 
 .game-board .game-tile:nth-child(1),

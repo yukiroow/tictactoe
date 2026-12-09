@@ -33,6 +33,10 @@ export class GameTile {
         }
 
         this.mark = mark;
+        this.container.classList.toggle(
+            "occupied",
+            mark === "X" || mark === "O",
+        );
 
         if (mark !== "X" && mark !== "O") {
             this.container.style.webkitMaskImage = "";
