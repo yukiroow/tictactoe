@@ -63,4 +63,8 @@ export class GameTile {
             `Board cell ${this.position + 1}: ${mark}`,
         );
     }
+
+    highlight() {
+        this.markElement.style.backgroundColor = "var(--color-move-win)";
+    }
 }

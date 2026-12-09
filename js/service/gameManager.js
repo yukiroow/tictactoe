@@ -122,4 +122,57 @@ export class GameManager {
         this.onBoardUpdate = null;
         this.onLobbyEnded = null;
     }
+
+    getWinningLine(board) {
+        const lines = [
+            [0, 1, 2],
+            [3, 4, 5],
+            [6, 7, 8],
+            [0, 3, 6],
+            [1, 4, 7],
+            [2, 5, 8],
+            [0, 4, 8],
+            [2, 4, 6],
+        ];
+        const marks = board.flat();
+
+        for (const line of lines) {
+            const [first, second, third] = line;
+
+            if (
+                marks[first] &&
+                marks[first] === marks[second] &&
+                marks[first] === marks[third]
+            ) {
+                return { winner: marks[first], line };
+            }
+        }
+
+        return null;
+    }
+
+    isDraw(board) {
+        return (
+            board.flat().every((mark) => mark !== "") &&
+            !this.getWinningLine(board)
+        );
+    }
+
+    getGameResult(board) {
+        const winningLine = this.getWinningLine(board);
+
+        if (winningLine) {
+            return {
+                winner: winningLine.winner,
+                winningLine: winningLine.line,
+                isDraw: false,
+            };
+        }
+
+        if (this.isDraw(board)) {
+            return { winner: null, winningLine: [], isDraw: true };
+        }
+
+        return null;
+    }
 }

@@ -62,6 +62,10 @@
     mask-size: 55% 55%;
 }
 
+.game-tile:disabled {
+    opacity: 1;
+}
+
 .game-tile::after {
     content: "";
     position: absolute;

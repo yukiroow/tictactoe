@@ -34,6 +34,7 @@ export class GamePage {
         this.leaveGameButton = document.createElement("button");
         this.bottomDesign = document.createElement("p");
         this.boardStatus = null;
+        this.roundEnded = false;
         this.gameManager = new GameManager();
         this.isMakingMove = false;
     }
@@ -182,6 +183,47 @@ export class GamePage {
             });
         });
         this.updateTurnText(board);
+        this.applyGameResult(board);
+    }
+
+    applyGameResult(board) {
+        const result = this.gameManager.getGameResult(board);
+
+        if (!result) {
+            if (board.flat().every((mark) => !mark)) {
+                this.roundEnded = false;
+            }
+
+            return;
+        }
+
+        const alreadyEnded = this.roundEnded;
+
+        this.roundEnded = true;
+
+        result.winningLine.forEach((position) => {
+            this.gameTiles[position].highlight();
+        });
+
+        this.gameTiles.forEach((gameTile) => {
+            gameTile.container.disabled = true;
+        });
+
+        if (result.isDraw) {
+            this.turnText.textContent = "It's a draw!";
+
+            if (!alreadyEnded) {
+                showToast("It's a draw!");
+            }
+
+            return;
+        }
+
+        this.turnText.textContent = `${result.winner} wins!`;
+
+        if (!alreadyEnded) {
+            showToast(`${result.winner} wins!`);
+        }
     }
 
     getCurrentTurn(board) {
