@@ -19,13 +19,16 @@
     animation: toastSlideIn 0.35s cubic-bezier(0.21, 1.02, 0.73, 1) forwards;
 }
 
-.toast-container img {
-    width: 3rem;
-    height: auto;
-}
-
 .toast-container.is-exiting {
     animation: toastSlideOut 0.35s cubic-bezier(0.21, 1.02, 0.73, 1) forwards;
+}
+
+.notification-icon {
+    width: 3rem;
+    height: 4rem;
+    flex-shrink: 0;
+    background-color: var(--color-text);
+    mask: url("../assets/game/toast-icon.svg") no-repeat center / contain;
 }
 
 @keyframes toastSlideIn {

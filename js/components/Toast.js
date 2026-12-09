@@ -8,13 +8,12 @@ export class Toast {
     initializeElements() {
         this.container = document.createElement("div");
         this.message = document.createElement("p");
-        this.icon = document.createElement("img");
+        this.icon = document.createElement("div");
     }
 
     setAttributes(message) {
         this.message.textContent = message;
-        this.icon.src = "../../assets/game/toast-icon.svg";
-        this.icon.alt = "Toast Icon";
+        this.icon.classList.add("notification-icon");
         this.container.classList.add("toast-container");
     }
 
