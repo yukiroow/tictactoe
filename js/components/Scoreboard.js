@@ -1,3 +1,5 @@
+import { getRandomOSVG, getRandomXSVG } from "../util/assetUtil.js";
+
 export class Scoreboard {
     constructor() {
         this.initializeElements();
@@ -18,10 +20,19 @@ export class Scoreboard {
     }
 
     setAttributes() {
-        this.xMark.textContent = "X";
+        const xSVG = getRandomXSVG();
+        const oSVG = getRandomOSVG();
+
+        this.xMark.style.webkitMaskImage = `url("${xSVG}")`;
+        this.xMark.style.maskImage = `url("${xSVG}")`;
+        this.xMark.setAttribute("role", "img");
+        this.xMark.setAttribute("aria-label", "X player");
         this.xWins.textContent = "0 wins";
         this.oWins.textContent = "0 wins";
-        this.oMark.textContent = "O";
+        this.oMark.style.webkitMaskImage = `url("${oSVG}")`;
+        this.oMark.style.maskImage = `url("${oSVG}")`;
+        this.oMark.setAttribute("role", "img");
+        this.oMark.setAttribute("aria-label", "O player");
 
         this.container.classList.add("scoreboard-container");
         this.xPlayerContainer.classList.add("scoreboard-player");
