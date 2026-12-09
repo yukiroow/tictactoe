@@ -48,6 +48,9 @@ export class MenuPage {
         this.createLobbyButton.addEventListener("click", () => {
             renderPage("createLobby");
         });
+        this.joinLobbyButton.addEventListener("click", () => {
+            renderPage("joinLobby");
+        });
         this.howToPlayButton.addEventListener("click", () => {
             showHelpModal();
         });

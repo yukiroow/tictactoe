@@ -2,6 +2,7 @@ import { MenuPage } from "../pages/MenuPage.js";
 import { TitlePage } from "../pages/TitlePage.js";
 import { GamePage } from "../pages/GamePage.js";
 import { CreateLobbyPage } from "../pages/CreateLobbyPage.js";
+import { JoinLobbyPage } from "../pages/JoinLobbyPage.js";
 
 export const renderPage = (page) => {
     const commonContainer = document.getElementById("common-container");
@@ -23,6 +24,10 @@ export const renderPage = (page) => {
         case "createLobby":
             zoomBackgroundIn();
             new CreateLobbyPage();
+            break;
+        case "joinLobby":
+            zoomBackgroundIn();
+            new JoinLobbyPage();
             break;
     }
 };
