@@ -1,4 +1,5 @@
 import { renderPage } from "../util/viewUtil.js";
+import { ClickableLobbyCode } from "../components/ClickableLobbyCode.js";
 
 export class CreateLobbyPage {
     constructor() {
@@ -11,9 +12,7 @@ export class CreateLobbyPage {
     initializeElements() {
         this.commonContainer = document.getElementById("common-container");
         this.title = document.createElement("h1");
-        this.lobbyCodeContainer = document.createElement("div");
-        this.lobbyCodeLabel = document.createElement("h2");
-        this.lobbyCodeDisplay = document.createElement("div");
+        this.clickableLobbyCode = new ClickableLobbyCode();
         this.lobbyStatusContainer = document.createElement("div");
         this.lobbyDivider = document.createElement("hr");
         this.waitingText = document.createElement("p");
@@ -23,16 +22,12 @@ export class CreateLobbyPage {
 
     setAttributes() {
         this.title.textContent = "Create Lobby";
-        this.lobbyCodeLabel.textContent = "Lobby Code";
-        this.lobbyCodeDisplay.textContent = "ZJKQML";
         this.waitingText.textContent = "waiting for the other player";
         this.cancelButton.textContent = "Cancel Lobby";
         this.bottomDesign.textContent = "XOxO";
 
         this.commonContainer.classList.add("game-container");
         this.commonContainer.classList.add("create-lobby-container");
-        this.lobbyCodeContainer.classList.add("lobby-code-container");
-        this.lobbyCodeDisplay.classList.add("lobby-code-display");
         this.lobbyStatusContainer.classList.add("lobby-status-container");
         this.lobbyDivider.classList.add("lobby-divider");
         this.waitingText.classList.add("waiting-text");
@@ -41,14 +36,10 @@ export class CreateLobbyPage {
     }
 
     appendElements() {
-        this.lobbyCodeContainer.append(
-            this.lobbyCodeLabel,
-            this.lobbyCodeDisplay,
-        );
         this.lobbyStatusContainer.append(this.lobbyDivider, this.waitingText);
         this.commonContainer.append(
             this.title,
-            this.lobbyCodeContainer,
+            this.clickableLobbyCode.container,
             this.lobbyStatusContainer,
             this.cancelButton,
             this.bottomDesign,

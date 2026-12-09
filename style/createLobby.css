@@ -18,6 +18,11 @@
     font-weight: bold;
     letter-spacing: 0.35em;
     text-align: center;
+    cursor: pointer;
+}
+
+.lobby-code-display:hover {
+    font-size: 2.8rem;
 }
 
 .lobby-status-container {

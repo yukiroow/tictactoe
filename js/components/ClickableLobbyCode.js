@@ -1,3 +1,5 @@
+import { showToast } from "../util/toastUtil.js";
+
 export class ClickableLobbyCode {
     constructor() {
         this.initializeElements();
@@ -6,8 +8,50 @@ export class ClickableLobbyCode {
         this.setEvents();
     }
 
-    initializeElements() {}
-    setAttributes() {}
-    appendElements() {}
-    setEvents() {}
+    initializeElements() {
+        this.container = document.createElement("div");
+        this.label = document.createElement("h2");
+        this.codeDisplay = document.createElement("button");
+    }
+
+    setAttributes() {
+        this.label.textContent = "Lobby Code";
+        this.codeDisplay.textContent = "ZJKQML";
+        this.codeDisplay.type = "button";
+        this.codeDisplay.setAttribute("aria-label", "Copy lobby code");
+
+        this.container.classList.add("lobby-code-container");
+        this.codeDisplay.classList.add("lobby-code-display");
+    }
+
+    appendElements() {
+        this.container.append(this.label, this.codeDisplay);
+    }
+
+    setEvents() {
+        this.codeDisplay.addEventListener("click", async () => {
+            const code = this.getCode();
+            let copied = false;
+
+            try {
+                await navigator.clipboard.writeText(code);
+                copied = true;
+            } catch {
+                const textArea = document.createElement("textarea");
+                textArea.value = code;
+                document.body.append(textArea);
+                textArea.select();
+                copied = document.execCommand("copy");
+                textArea.remove();
+            }
+
+            if (copied) {
+                showToast("Lobby code copied to clipboard");
+            }
+        });
+    }
+
+    getCode() {
+        return this.codeDisplay.textContent.trim();
+    }
 }
