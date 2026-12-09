@@ -1,11 +1,16 @@
 import { showToast } from "../util/toastUtil.js";
 
 export class Modal {
-    constructor(title, message, callback) {
+    constructor(
+        title,
+        message,
+        callback,
+        toastMessage = "Lobby has been terminated",
+    ) {
         this.initializeElements();
         this.setAttributes(title, message);
         this.appendElements();
-        this.setEvents(callback);
+        this.setEvents(callback, toastMessage);
     }
 
     initializeElements() {
@@ -50,7 +55,7 @@ export class Modal {
         this.modalContainer.append(this.modal);
     }
 
-    setEvents(callback) {
+    setEvents(callback, toastMessage) {
         const close = (event) => {
             event.preventDefault();
             this.modal.classList.add("closing");
@@ -62,7 +67,11 @@ export class Modal {
 
         this.yesButton.addEventListener("click", (event) => {
             callback?.();
-            showToast("Lobby has been terminated");
+
+            if (toastMessage) {
+                showToast(toastMessage);
+            }
+
             close(event);
         });
 

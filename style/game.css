@@ -1,0 +1,76 @@
+.scoreboard-container {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+}
+
+.scoreboard-player {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+}
+
+.scoreboard-mark {
+    color: var(--color-text);
+    font-family: "GiveYouGlory";
+    font-size: 5rem;
+    line-height: 1;
+}
+
+.scoreboard-divider {
+    width: 1px;
+    height: 4rem;
+    background-color: var(--color-grid);
+}
+
+.game-board {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+    align-self: center;
+    width: 80%;
+    aspect-ratio: 1;
+}
+
+.game-tile {
+    padding: 0;
+    border: 0;
+    background-color: transparent;
+    color: var(--color-text);
+    font-family: "GiveYouGlory";
+    font-size: 5rem;
+    cursor: pointer;
+}
+
+.game-board .game-tile:nth-child(1),
+.game-board .game-tile:nth-child(2),
+.game-board .game-tile:nth-child(4),
+.game-board .game-tile:nth-child(5),
+.game-board .game-tile:nth-child(7),
+.game-board .game-tile:nth-child(8) {
+    border-right: 1px solid var(--color-grid);
+}
+
+.game-board .game-tile:nth-child(1),
+.game-board .game-tile:nth-child(2),
+.game-board .game-tile:nth-child(3),
+.game-board .game-tile:nth-child(4),
+.game-board .game-tile:nth-child(5),
+.game-board .game-tile:nth-child(6) {
+    border-bottom: 1px solid var(--color-grid);
+}
+
+.turn-text {
+    font-size: 2rem;
+    text-align: center;
+}
+
+.game-page-container .cancel-button {
+    opacity: 0.5;
+}
+
+.game-page-container .cancel-button:hover {
+    opacity: 0.8;
+    font-size: 1.7rem;
+}

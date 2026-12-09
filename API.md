@@ -24,7 +24,7 @@
 - Method: `GET`
 - Parameters:
     - `key` - Lobby identifier
-    - `tile` - Either `X` or `Y` depending on the mover.
+    - `tile` - Either `X` or `O` depending on the mover.
     - `y` - Ranges from `0 - 2`. Represents the vertical index of the target move.
     - `x` - Ranges from `0 - 2`. Represents the horizontal index of the target move.
 - Returns:

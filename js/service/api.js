@@ -33,7 +33,15 @@ export const joinGame = async (rawCode) => {
         return false;
     }
 
-    if (await checkGameStarted(code)) {
+    let alreadyStarted = false;
+
+    try {
+        alreadyStarted = await checkGameStarted(code);
+    } catch {
+        alreadyStarted = false;
+    }
+
+    if (alreadyStarted) {
         saveLobbyCodeToStorage(code);
         savePlayerRole("SPECTATOR");
         return "SPECTATOR";
@@ -42,12 +50,12 @@ export const joinGame = async (rawCode) => {
     const response = await fetch(
         `${API_URL}/createGame?key=${encodeURIComponent(code)}`,
     );
-    const joined = (await response.text()).trim();
+    const joined = (await response.text()).trim().toUpperCase();
 
-    if (joined === "Y") {
+    if (joined === "O") {
         saveLobbyCodeToStorage(code);
-        savePlayerRole("Y");
-        return "Y";
+        savePlayerRole("O");
+        return "O";
     }
 
     if (joined === "[GAME ALREADY STARTED]") {
