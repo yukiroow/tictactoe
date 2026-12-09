@@ -22,6 +22,7 @@ export class ClickableLobbyCode {
         this.codeDisplay.setAttribute("aria-label", "Copy lobby code");
 
         this.container.classList.add("lobby-code-container");
+        this.label.classList.add("lobby-code-label");
         this.codeDisplay.classList.add("lobby-code-display");
     }
 

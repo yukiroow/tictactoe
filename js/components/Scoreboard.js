@@ -1,4 +1,5 @@
 import { getRandomOSVG, getRandomXSVG } from "../util/assetUtil.js";
+import { getLobbyScores } from "../service/storageService.js";
 
 export class Scoreboard {
     constructor() {
@@ -27,8 +28,10 @@ export class Scoreboard {
         this.xMark.style.maskImage = `url("${xSVG}")`;
         this.xMark.setAttribute("role", "img");
         this.xMark.setAttribute("aria-label", "X player");
-        this.xWins.textContent = "0 wins";
-        this.oWins.textContent = "0 wins";
+        const scores = getLobbyScores();
+
+        this.xWins.textContent = `${scores.X} wins`;
+        this.oWins.textContent = `${scores.O} wins`;
         this.oMark.style.webkitMaskImage = `url("${oSVG}")`;
         this.oMark.style.maskImage = `url("${oSVG}")`;
         this.oMark.setAttribute("role", "img");
@@ -55,4 +58,11 @@ export class Scoreboard {
     }
 
     setEvents() {}
+
+    updateScores() {
+        const scores = getLobbyScores();
+
+        this.xWins.textContent = `${scores.X} wins`;
+        this.oWins.textContent = `${scores.O} wins`;
+    }
 }

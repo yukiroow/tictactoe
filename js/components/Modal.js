@@ -6,11 +6,12 @@ export class Modal {
         message,
         callback,
         toastMessage = "Lobby has been terminated",
+        declineCallback,
     ) {
         this.initializeElements();
         this.setAttributes(title, message);
         this.appendElements();
-        this.setEvents(callback, toastMessage);
+        this.setEvents(callback, toastMessage, declineCallback);
     }
 
     initializeElements() {
@@ -55,15 +56,20 @@ export class Modal {
         this.modalContainer.append(this.modal);
     }
 
-    setEvents(callback, toastMessage) {
+    setEvents(callback, toastMessage, declineCallback) {
         const close = (event) => {
             event.preventDefault();
             this.modal.classList.add("closing");
             this.modalBackground.classList.add("closing");
         };
 
-        this.xButton.addEventListener("click", close);
-        this.noButton.addEventListener("click", close);
+        const decline = (event) => {
+            declineCallback?.();
+            close(event);
+        };
+
+        this.xButton.addEventListener("click", decline);
+        this.noButton.addEventListener("click", decline);
 
         this.yesButton.addEventListener("click", (event) => {
             callback?.();

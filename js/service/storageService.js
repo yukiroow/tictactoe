@@ -9,6 +9,21 @@ export const saveLobbyCodeToStorage = (code) => {
 export const clearLobbyCode = () => {
     localStorage.removeItem("lobby-code");
     localStorage.removeItem("player-role");
+    localStorage.removeItem("lobby-scores");
+};
+
+export const saveLobbyScores = (scores) => {
+    localStorage.setItem("lobby-scores", JSON.stringify(scores));
+};
+
+export const getLobbyScores = () => {
+    try {
+        const scores = JSON.parse(localStorage.getItem("lobby-scores"));
+
+        return { X: scores?.X || 0, O: scores?.O || 0 };
+    } catch {
+        return { X: 0, O: 0 };
+    }
 };
 
 export const savePlayerRole = (role) => {

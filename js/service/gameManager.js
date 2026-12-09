@@ -1,4 +1,4 @@
-import { checkGameStarted, getBoardStatus } from "./api.js";
+import { checkGameStarted, getBoardStatus, joinGame } from "./api.js";
 import { getLobbyCode } from "./storageService.js";
 
 export class GameManager {
@@ -7,9 +7,13 @@ export class GameManager {
         this.boardPollingInterval = null;
         this.isCheckingGameStarted = false;
         this.isCheckingBoardStatus = false;
+        this.isCheckingPlayAgain = false;
+        this.playAgainPollingInterval = null;
+        this.consecutiveFalseChecks = 0;
         this.onGameStarted = null;
         this.onBoardUpdate = null;
-        this.onLobbyEnded = null;
+        this.onGameNotStarted = null;
+        this.onPlayAgainJoined = null;
     }
 
     startLobbyPolling(onGameStarted) {
@@ -61,24 +65,31 @@ export class GameManager {
         this.onGameStarted = null;
     }
 
-    startBoardPolling(onBoardUpdate, onLobbyEnded) {
+    startBoardPolling(onBoardUpdate, onGameNotStarted) {
         if (this.boardPollingInterval || !getLobbyCode()) {
             return;
         }
 
         this.onBoardUpdate = onBoardUpdate;
-        this.onLobbyEnded = onLobbyEnded;
+        this.onGameNotStarted = onGameNotStarted;
 
         this.boardPollingInterval = setInterval(() => {
             this.checkBoardStatus();
         }, 1000);
     }
 
+    isModalBlockingBoardPolling() {
+        const modalContainer = document.querySelector(".modal-container");
+
+        if (!modalContainer) {
+            return false;
+        }
+
+        return modalContainer.querySelector("h2")?.textContent !== "Play Again";
+    }
+
     async checkBoardStatus() {
-        if (
-            this.isCheckingBoardStatus ||
-            document.querySelector(".modal-container")
-        ) {
+        if (this.isCheckingBoardStatus || this.isModalBlockingBoardPolling()) {
             return;
         }
 
@@ -97,17 +108,14 @@ export class GameManager {
 
         if (
             !this.boardPollingInterval ||
-            document.querySelector(".modal-container")
+            this.isModalBlockingBoardPolling()
         ) {
             return;
         }
 
         if (!board) {
             if (!requestFailed) {
-                const onLobbyEnded = this.onLobbyEnded;
-
-                this.stopBoardPolling();
-                onLobbyEnded?.();
+                this.onGameNotStarted?.();
             }
 
             return;
@@ -120,7 +128,90 @@ export class GameManager {
         clearInterval(this.boardPollingInterval);
         this.boardPollingInterval = null;
         this.onBoardUpdate = null;
-        this.onLobbyEnded = null;
+        this.onGameNotStarted = null;
+    }
+
+    startPlayAgainPolling(onPlayAgainJoined) {
+        if (this.playAgainPollingInterval || !getLobbyCode()) {
+            return;
+        }
+
+        this.onPlayAgainJoined = onPlayAgainJoined;
+        this.consecutiveFalseChecks = 0;
+
+        this.playAgainPollingInterval = setInterval(async () => {
+            if (
+                this.isCheckingPlayAgain ||
+                document.querySelector(".modal-container")
+            ) {
+                return;
+            }
+
+            this.isCheckingPlayAgain = true;
+
+            let started = false;
+            let requestFailed = false;
+
+            try {
+                started = await checkGameStarted(getLobbyCode());
+            } catch {
+                requestFailed = true;
+            }
+
+            if (
+                requestFailed ||
+                !this.playAgainPollingInterval ||
+                document.querySelector(".modal-container")
+            ) {
+                this.isCheckingPlayAgain = false;
+                return;
+            }
+
+            if (started) {
+                this.consecutiveFalseChecks = 0;
+                this.isCheckingPlayAgain = false;
+                return;
+            }
+
+            this.consecutiveFalseChecks++;
+
+            if (this.consecutiveFalseChecks < 2) {
+                this.isCheckingPlayAgain = false;
+                return;
+            }
+
+            this.consecutiveFalseChecks = 0;
+
+            let result = false;
+
+            try {
+                result = await joinGame(getLobbyCode());
+            } catch {
+                result = false;
+            }
+
+            this.isCheckingPlayAgain = false;
+
+            if (
+                result !== "O" ||
+                !this.playAgainPollingInterval ||
+                document.querySelector(".modal-container")
+            ) {
+                return;
+            }
+
+            const onPlayAgainJoined = this.onPlayAgainJoined;
+
+            this.stopPlayAgainPolling();
+            onPlayAgainJoined?.();
+        }, 1000);
+    }
+
+    stopPlayAgainPolling() {
+        clearInterval(this.playAgainPollingInterval);
+        this.playAgainPollingInterval = null;
+        this.consecutiveFalseChecks = 0;
+        this.onPlayAgainJoined = null;
     }
 
     getWinningLine(board) {

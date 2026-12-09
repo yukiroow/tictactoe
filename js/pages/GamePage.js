@@ -1,12 +1,19 @@
 import { renderPage } from "../util/viewUtil.js";
 import { showModal } from "../util/modalUtil.js";
 import { showToast } from "../util/toastUtil.js";
-import { makeMove, quitLobby } from "../service/api.js";
+import {
+    createGame,
+    getBoardStatus,
+    makeMove,
+    quitLobby,
+} from "../service/api.js";
 import { GameManager } from "../service/GameManager.js";
 import {
     clearLobbyCode,
     getLobbyCode,
+    getLobbyScores,
     getPlayerRole,
+    saveLobbyScores,
 } from "../service/storageService.js";
 import { Scoreboard } from "../components/Scoreboard.js";
 import { GameTile } from "../components/GameTile.js";
@@ -35,6 +42,8 @@ export class GamePage {
         this.bottomDesign = document.createElement("p");
         this.boardStatus = null;
         this.roundEnded = false;
+        this.playAgainAccepted = false;
+        this.gameNotStartedPolls = 0;
         this.gameManager = new GameManager();
         this.isMakingMove = false;
     }
@@ -149,6 +158,7 @@ export class GamePage {
                 "Leave Game",
                 "You will need to create a new Lobby",
                 async () => {
+                    this.gameManager.stopPlayAgainPolling();
                     this.gameManager.stopBoardPolling();
                     await quitLobby(getLobbyCode()).catch(() => {});
                     clearLobbyCode();
@@ -158,22 +168,60 @@ export class GamePage {
         });
 
         this.updateTurnText();
+        this.startBoardPolling();
+    }
+
+    startBoardPolling() {
         this.gameManager.startBoardPolling(
             (board) => {
+                this.gameNotStartedPolls = 0;
                 this.boardStatus = board;
                 this.renderBoard(board);
             },
             () => {
-                this.handleLobbyEnded();
+                this.handleGameNotStarted();
             },
         );
     }
 
     handleLobbyEnded() {
         this.gameManager.stopBoardPolling();
+        document.querySelector(".modal-container")?.remove();
+        document.querySelector(".modal-background")?.remove();
         clearLobbyCode();
         showToast("Lobby has been terminated");
         renderPage("menu");
+    }
+
+    async handlePlayAgainDeclined() {
+        this.gameManager.stopPlayAgainPolling();
+        this.gameManager.stopBoardPolling();
+        await quitLobby(getLobbyCode()).catch(() => {});
+        clearLobbyCode();
+        showToast("Lobby has been terminated");
+        renderPage("menu");
+    }
+
+    handleGameNotStarted() {
+        if (!this.roundEnded) {
+            this.handleLobbyEnded();
+            return;
+        }
+
+        if (getPlayerRole() === "O" && this.playAgainAccepted) {
+            return;
+        }
+
+        if (getPlayerRole() === "X") {
+            this.handleLobbyEnded();
+            return;
+        }
+
+        this.gameNotStartedPolls++;
+
+        if (this.gameNotStartedPolls >= 15) {
+            this.handleLobbyEnded();
+        }
     }
 
     renderBoard(board) {
@@ -209,20 +257,112 @@ export class GamePage {
             gameTile.container.disabled = true;
         });
 
-        if (result.isDraw) {
-            this.turnText.textContent = "It's a draw!";
+        const resultText = result.isDraw
+            ? "It's a draw!"
+            : `${result.winner} wins!`;
 
-            if (!alreadyEnded) {
-                showToast("It's a draw!");
-            }
-
-            return;
-        }
-
-        this.turnText.textContent = `${result.winner} wins!`;
+        this.turnText.textContent = resultText;
 
         if (!alreadyEnded) {
-            showToast(`${result.winner} wins!`);
+            if (!result.isDraw) {
+                const scores = getLobbyScores();
+
+                scores[result.winner] += 1;
+                saveLobbyScores(scores);
+                this.scoreboard.updateScores();
+            }
+
+            showToast(resultText);
+            this.showPlayAgainModal(result);
+        }
+    }
+
+    showPlayAgainModal(result) {
+        const role = getPlayerRole();
+        const resultText = result.isDraw
+            ? "It's a draw!"
+            : `${result.winner} wins!`;
+
+        if (role === "X") {
+            showModal(
+                "Play Again",
+                `${resultText} Do you want to play again?`,
+                async () => {
+                    this.gameManager.stopBoardPolling();
+
+                    const code = getLobbyCode();
+
+                    let existingBoard = true;
+
+                    try {
+                        existingBoard = await getBoardStatus(code);
+                    } catch {
+                        existingBoard = true;
+                    }
+
+                    if (!existingBoard) {
+                        clearLobbyCode();
+                        showToast("Lobby has been terminated");
+                        renderPage("menu");
+                        return;
+                    }
+
+                    await quitLobby(code).catch(() => {});
+
+                    let recreated = false;
+
+                    try {
+                        recreated = await createGame(code);
+                    } catch {
+                        recreated = false;
+                    }
+
+                    if (!recreated) {
+                        clearLobbyCode();
+                        showToast("Failed to create lobby, please try again");
+                        renderPage("menu");
+                        return;
+                    }
+
+                    this.turnText.textContent =
+                        "waiting for the other player";
+                    this.gameManager.startLobbyPolling(() => {
+                        this.boardStatus = null;
+                        this.roundEnded = false;
+                        this.playAgainAccepted = false;
+                        this.gameNotStartedPolls = 0;
+                        this.renderBoard(
+                            Array.from({ length: 3 }, () =>
+                                Array(3).fill(""),
+                            ),
+                        );
+                        this.startBoardPolling();
+                    });
+                },
+                "",
+                () => {
+                    this.handlePlayAgainDeclined();
+                },
+            );
+        } else if (role === "O") {
+            showModal(
+                "Play Again",
+                `${resultText} Do you want to play again?`,
+                () => {
+                    this.playAgainAccepted = true;
+                    this.gameManager.stopBoardPolling();
+                    this.turnText.textContent =
+                        "waiting for the other player";
+                    this.gameManager.startPlayAgainPolling(() => {
+                        this.gameManager.stopBoardPolling();
+                        renderPage("game");
+                    });
+                },
+                "",
+                () => {
+                    this.handlePlayAgainDeclined();
+                },
+            );
         }
     }
 

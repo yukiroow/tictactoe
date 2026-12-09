@@ -7,9 +7,14 @@ import {
 
 const API_URL = "http://localhost:8080/TicTacToeServer/tictactoeserver";
 
-export const createGame = async () => {
+export const createGame = async (existingCode) => {
+    const reusedCode =
+        typeof existingCode === "string" && existingCode.trim()
+            ? existingCode.trim()
+            : null;
+
     for (let attempt = 0; attempt < 5; attempt++) {
-        const code = generateLobbyCode();
+        const code = reusedCode ?? generateLobbyCode();
 
         const response = await fetch(
             `${API_URL}/createGame?key=${encodeURIComponent(code)}`,
@@ -20,6 +25,12 @@ export const createGame = async () => {
             saveLobbyCodeToStorage(code);
             savePlayerRole("X");
             return true;
+        }
+
+        if (reusedCode && created === "O") {
+            saveLobbyCodeToStorage(code);
+            savePlayerRole("O");
+            return "O";
         }
     }
 
