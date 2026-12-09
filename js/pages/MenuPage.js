@@ -6,8 +6,16 @@ export class MenuPage {
         this.setEvents();
     }
 
-    initializeElements() {}
-    setAttributes() {}
+    initializeElements() {
+        this.commonContainer = document.getElementById("common-container");
+    }
+
+    setAttributes() {
+        this.commonContainer.classList = "";
+        this.commonContainer.classList.add("game-container");
+    }
+
     appendElements() {}
+
     setEvents() {}
 }

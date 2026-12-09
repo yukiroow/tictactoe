@@ -1,11 +1,18 @@
 import { ThemeSwitcher } from "./components/ThemeSwitcher.js";
-import { showModal } from "./util/modalUtil.js";
 import { setInitialTheme } from "./util/themeUtil.js";
+import { TitlePage } from "./pages/TitlePage.js";
 
-// showModal("Leave Lobby", "Are you sure you want to leave the lobby?", () =>
-//     alert("Yep"),
-// );
+const init = () => {
+    const themeSwitcher = new ThemeSwitcher();
+    const commonContainer = document.createElement("div");
+    commonContainer.id = "common-container";
+    setInitialTheme();
+    themeSwitcher.render();
+    document.body.append(commonContainer);
+};
 
-const themeSwitcher = new ThemeSwitcher();
-setInitialTheme();
-themeSwitcher.render();
+init();
+
+const titlePage = new TitlePage();
+
+titlePage.render();

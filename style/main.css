@@ -1,0 +1,7 @@
+.game-container {
+    width: 30vw;
+    height: 80vh;
+    min-width: 30rem;
+    background-color: var(--color-panel);
+    border-radius: 8px;
+}
