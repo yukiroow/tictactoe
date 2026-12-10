@@ -181,16 +181,25 @@ export class GamePage {
             () => {
                 this.handleGameNotStarted();
             },
+            () => {
+                this.handleConnectionLost();
+            },
         );
     }
 
-    handleLobbyEnded() {
+    handleLobbyEnded(message = "Lobby has been terminated") {
+        this.gameManager.stopPlayAgainPolling();
+        this.gameManager.stopLobbyPolling();
         this.gameManager.stopBoardPolling();
         document.querySelector(".modal-container")?.remove();
         document.querySelector(".modal-background")?.remove();
         clearLobbyCode();
-        showToast("Lobby has been terminated");
+        showToast(message);
         renderPage("menu");
+    }
+
+    handleConnectionLost() {
+        this.handleLobbyEnded("Connection to server lost");
     }
 
     async handlePlayAgainDeclined() {
@@ -326,18 +335,23 @@ export class GamePage {
 
                     this.turnText.textContent =
                         "waiting for the other player";
-                    this.gameManager.startLobbyPolling(() => {
-                        this.boardStatus = null;
-                        this.roundEnded = false;
-                        this.playAgainAccepted = false;
-                        this.gameNotStartedPolls = 0;
-                        this.renderBoard(
-                            Array.from({ length: 3 }, () =>
-                                Array(3).fill(""),
-                            ),
-                        );
-                        this.startBoardPolling();
-                    });
+                    this.gameManager.startLobbyPolling(
+                        () => {
+                            this.boardStatus = null;
+                            this.roundEnded = false;
+                            this.playAgainAccepted = false;
+                            this.gameNotStartedPolls = 0;
+                            this.renderBoard(
+                                Array.from({ length: 3 }, () =>
+                                    Array(3).fill(""),
+                                ),
+                            );
+                            this.startBoardPolling();
+                        },
+                        () => {
+                            this.handleConnectionLost();
+                        },
+                    );
                 },
                 "",
                 () => {

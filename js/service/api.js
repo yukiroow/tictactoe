@@ -91,6 +91,10 @@ export const checkGameStarted = async (code) => {
         `${API_URL}/check?key=${encodeURIComponent(code)}`,
     );
 
+    if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+    }
+
     return (await response.text()).trim() === "true";
 };
 
@@ -98,6 +102,11 @@ export const getBoardStatus = async (code) => {
     const response = await fetch(
         `${API_URL}/board?key=${encodeURIComponent(code)}`,
     );
+
+    if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+    }
+
     const rawBoard = (await response.text()).trim();
 
     if (rawBoard === "[GAME NOT YET STARTED]") {

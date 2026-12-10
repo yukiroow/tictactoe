@@ -6,6 +6,8 @@ import {
 } from "./api.js";
 import { getLobbyCode } from "./storageService.js";
 
+const MAX_CONSECUTIVE_REQUEST_FAILURES = 3;
+
 export class GameManager {
     constructor() {
         this.lobbyPollingInterval = null;
@@ -15,19 +17,26 @@ export class GameManager {
         this.isCheckingPlayAgain = false;
         this.playAgainPollingInterval = null;
         this.consecutiveFalseChecks = 0;
+        this.consecutiveLobbyRequestFailures = 0;
+        this.consecutiveBoardRequestFailures = 0;
+        this.consecutivePlayAgainRequestFailures = 0;
         this.onGameStarted = null;
+        this.onLobbyTerminated = null;
         this.onBoardUpdate = null;
         this.onGameNotStarted = null;
+        this.onBoardError = null;
         this.onPlayAgainJoined = null;
         this.onPlayAgainTerminated = null;
     }
 
-    startLobbyPolling(onGameStarted) {
+    startLobbyPolling(onGameStarted, onLobbyTerminated) {
         if (this.lobbyPollingInterval || !getLobbyCode()) {
             return;
         }
 
         this.onGameStarted = onGameStarted;
+        this.onLobbyTerminated = onLobbyTerminated;
+        this.consecutiveLobbyRequestFailures = 0;
 
         this.lobbyPollingInterval = setInterval(async () => {
             if (
@@ -40,11 +49,12 @@ export class GameManager {
             this.isCheckingGameStarted = true;
 
             let started = false;
+            let requestFailed = false;
 
             try {
                 started = await checkGameStarted(getLobbyCode());
             } catch {
-                started = false;
+                requestFailed = true;
             }
 
             this.isCheckingGameStarted = false;
@@ -55,6 +65,24 @@ export class GameManager {
             ) {
                 return;
             }
+
+            if (requestFailed) {
+                this.consecutiveLobbyRequestFailures++;
+
+                if (
+                    this.consecutiveLobbyRequestFailures >=
+                    MAX_CONSECUTIVE_REQUEST_FAILURES
+                ) {
+                    const onLobbyTerminated = this.onLobbyTerminated;
+
+                    this.stopLobbyPolling();
+                    onLobbyTerminated?.();
+                }
+
+                return;
+            }
+
+            this.consecutiveLobbyRequestFailures = 0;
 
             if (started) {
                 const onGameStarted = this.onGameStarted;
@@ -68,16 +96,20 @@ export class GameManager {
     stopLobbyPolling() {
         clearInterval(this.lobbyPollingInterval);
         this.lobbyPollingInterval = null;
+        this.consecutiveLobbyRequestFailures = 0;
         this.onGameStarted = null;
+        this.onLobbyTerminated = null;
     }
 
-    startBoardPolling(onBoardUpdate, onGameNotStarted) {
+    startBoardPolling(onBoardUpdate, onGameNotStarted, onBoardError) {
         if (this.boardPollingInterval || !getLobbyCode()) {
             return;
         }
 
         this.onBoardUpdate = onBoardUpdate;
         this.onGameNotStarted = onGameNotStarted;
+        this.onBoardError = onBoardError;
+        this.consecutiveBoardRequestFailures = 0;
 
         this.boardPollingInterval = setInterval(() => {
             this.checkBoardStatus();
@@ -119,11 +151,26 @@ export class GameManager {
             return;
         }
 
-        if (!board) {
-            if (!requestFailed) {
-                this.onGameNotStarted?.();
+        if (requestFailed) {
+            this.consecutiveBoardRequestFailures++;
+
+            if (
+                this.consecutiveBoardRequestFailures >=
+                MAX_CONSECUTIVE_REQUEST_FAILURES
+            ) {
+                const onBoardError = this.onBoardError;
+
+                this.stopBoardPolling();
+                onBoardError?.();
             }
 
+            return;
+        }
+
+        this.consecutiveBoardRequestFailures = 0;
+
+        if (!board) {
+            this.onGameNotStarted?.();
             return;
         }
 
@@ -133,8 +180,10 @@ export class GameManager {
     stopBoardPolling() {
         clearInterval(this.boardPollingInterval);
         this.boardPollingInterval = null;
+        this.consecutiveBoardRequestFailures = 0;
         this.onBoardUpdate = null;
         this.onGameNotStarted = null;
+        this.onBoardError = null;
     }
 
     startPlayAgainPolling(onPlayAgainJoined, onPlayAgainTerminated) {
@@ -145,6 +194,7 @@ export class GameManager {
         this.onPlayAgainJoined = onPlayAgainJoined;
         this.onPlayAgainTerminated = onPlayAgainTerminated;
         this.consecutiveFalseChecks = 0;
+        this.consecutivePlayAgainRequestFailures = 0;
 
         this.playAgainPollingInterval = setInterval(async () => {
             if (
@@ -165,14 +215,32 @@ export class GameManager {
                 requestFailed = true;
             }
 
+            this.isCheckingPlayAgain = false;
+
             if (
-                requestFailed ||
                 !this.playAgainPollingInterval ||
                 document.querySelector(".modal-container")
             ) {
-                this.isCheckingPlayAgain = false;
                 return;
             }
+
+            if (requestFailed) {
+                this.consecutivePlayAgainRequestFailures++;
+
+                if (
+                    this.consecutivePlayAgainRequestFailures >=
+                    MAX_CONSECUTIVE_REQUEST_FAILURES
+                ) {
+                    const onPlayAgainTerminated = this.onPlayAgainTerminated;
+
+                    this.stopPlayAgainPolling();
+                    onPlayAgainTerminated?.();
+                }
+
+                return;
+            }
+
+            this.consecutivePlayAgainRequestFailures = 0;
 
             if (started) {
                 this.consecutiveFalseChecks = 0;
@@ -190,11 +258,12 @@ export class GameManager {
             this.consecutiveFalseChecks = 0;
 
             let result = false;
+            let joinRequestFailed = false;
 
             try {
                 result = await joinGame(getLobbyCode());
             } catch {
-                result = false;
+                joinRequestFailed = true;
             }
 
             this.isCheckingPlayAgain = false;
@@ -205,6 +274,24 @@ export class GameManager {
             ) {
                 return;
             }
+
+            if (joinRequestFailed) {
+                this.consecutivePlayAgainRequestFailures++;
+
+                if (
+                    this.consecutivePlayAgainRequestFailures >=
+                    MAX_CONSECUTIVE_REQUEST_FAILURES
+                ) {
+                    const onPlayAgainTerminated = this.onPlayAgainTerminated;
+
+                    this.stopPlayAgainPolling();
+                    onPlayAgainTerminated?.();
+                }
+
+                return;
+            }
+
+            this.consecutivePlayAgainRequestFailures = 0;
 
             if (result === "X") {
                 const onPlayAgainTerminated = this.onPlayAgainTerminated;
@@ -230,6 +317,7 @@ export class GameManager {
         clearInterval(this.playAgainPollingInterval);
         this.playAgainPollingInterval = null;
         this.consecutiveFalseChecks = 0;
+        this.consecutivePlayAgainRequestFailures = 0;
         this.onPlayAgainJoined = null;
         this.onPlayAgainTerminated = null;
     }

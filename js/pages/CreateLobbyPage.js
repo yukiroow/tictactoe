@@ -1,5 +1,6 @@
 import { renderPage } from "../util/viewUtil.js";
 import { showModal } from "../util/modalUtil.js";
+import { showToast } from "../util/toastUtil.js";
 import { quitLobby } from "../service/api.js";
 import { GameManager } from "../service/GameManager.js";
 import {
@@ -68,8 +69,16 @@ export class CreateLobbyPage {
             );
         });
 
-        this.gameManager.startLobbyPolling(() => {
-            renderPage("game");
-        });
+        this.gameManager.startLobbyPolling(
+            () => {
+                renderPage("game");
+            },
+            () => {
+                this.gameManager.stopLobbyPolling();
+                clearLobbyCode();
+                showToast("Connection to server lost");
+                renderPage("menu");
+            },
+        );
     }
 }
