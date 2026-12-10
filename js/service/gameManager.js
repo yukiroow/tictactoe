@@ -6,8 +6,6 @@ import {
 } from "./api.js";
 import { getLobbyCode } from "./storageService.js";
 
-const MAX_CONSECUTIVE_REQUEST_FAILURES = 3;
-
 export class GameManager {
     constructor() {
         this.lobbyPollingInterval = null;
@@ -16,10 +14,6 @@ export class GameManager {
         this.isCheckingBoardStatus = false;
         this.isCheckingPlayAgain = false;
         this.playAgainPollingInterval = null;
-        this.consecutiveFalseChecks = 0;
-        this.consecutiveLobbyRequestFailures = 0;
-        this.consecutiveBoardRequestFailures = 0;
-        this.consecutivePlayAgainRequestFailures = 0;
         this.onGameStarted = null;
         this.onLobbyTerminated = null;
         this.onBoardUpdate = null;
@@ -36,7 +30,6 @@ export class GameManager {
 
         this.onGameStarted = onGameStarted;
         this.onLobbyTerminated = onLobbyTerminated;
-        this.consecutiveLobbyRequestFailures = 0;
 
         this.lobbyPollingInterval = setInterval(async () => {
             if (
@@ -82,8 +75,6 @@ export class GameManager {
                 return;
             }
 
-            this.consecutiveLobbyRequestFailures = 0;
-
             if (started) {
                 const onGameStarted = this.onGameStarted;
 
@@ -96,7 +87,7 @@ export class GameManager {
     stopLobbyPolling() {
         clearInterval(this.lobbyPollingInterval);
         this.lobbyPollingInterval = null;
-        this.consecutiveLobbyRequestFailures = 0;
+
         this.onGameStarted = null;
         this.onLobbyTerminated = null;
     }
@@ -109,7 +100,6 @@ export class GameManager {
         this.onBoardUpdate = onBoardUpdate;
         this.onGameNotStarted = onGameNotStarted;
         this.onBoardError = onBoardError;
-        this.consecutiveBoardRequestFailures = 0;
 
         this.boardPollingInterval = setInterval(() => {
             this.checkBoardStatus();
@@ -144,10 +134,7 @@ export class GameManager {
 
         this.isCheckingBoardStatus = false;
 
-        if (
-            !this.boardPollingInterval ||
-            this.isModalBlockingBoardPolling()
-        ) {
+        if (!this.boardPollingInterval || this.isModalBlockingBoardPolling()) {
             return;
         }
 
@@ -167,8 +154,6 @@ export class GameManager {
             return;
         }
 
-        this.consecutiveBoardRequestFailures = 0;
-
         if (!board) {
             this.onGameNotStarted?.();
             return;
@@ -180,7 +165,7 @@ export class GameManager {
     stopBoardPolling() {
         clearInterval(this.boardPollingInterval);
         this.boardPollingInterval = null;
-        this.consecutiveBoardRequestFailures = 0;
+
         this.onBoardUpdate = null;
         this.onGameNotStarted = null;
         this.onBoardError = null;
@@ -193,8 +178,6 @@ export class GameManager {
 
         this.onPlayAgainJoined = onPlayAgainJoined;
         this.onPlayAgainTerminated = onPlayAgainTerminated;
-        this.consecutiveFalseChecks = 0;
-        this.consecutivePlayAgainRequestFailures = 0;
 
         this.playAgainPollingInterval = setInterval(async () => {
             if (
@@ -240,10 +223,7 @@ export class GameManager {
                 return;
             }
 
-            this.consecutivePlayAgainRequestFailures = 0;
-
             if (started) {
-                this.consecutiveFalseChecks = 0;
                 this.isCheckingPlayAgain = false;
                 return;
             }
@@ -254,8 +234,6 @@ export class GameManager {
                 this.isCheckingPlayAgain = false;
                 return;
             }
-
-            this.consecutiveFalseChecks = 0;
 
             let result = false;
             let joinRequestFailed = false;
@@ -291,8 +269,6 @@ export class GameManager {
                 return;
             }
 
-            this.consecutivePlayAgainRequestFailures = 0;
-
             if (result === "X") {
                 const onPlayAgainTerminated = this.onPlayAgainTerminated;
 
@@ -316,8 +292,7 @@ export class GameManager {
     stopPlayAgainPolling() {
         clearInterval(this.playAgainPollingInterval);
         this.playAgainPollingInterval = null;
-        this.consecutiveFalseChecks = 0;
-        this.consecutivePlayAgainRequestFailures = 0;
+
         this.onPlayAgainJoined = null;
         this.onPlayAgainTerminated = null;
     }

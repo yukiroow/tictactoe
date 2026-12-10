@@ -11,6 +11,12 @@
     justify-content: space-between;
 }
 
+.title-height {
+    width: 30vw;
+    min-width: 35rem;
+    height: fit-content;
+}
+
 .button-container {
     display: flex;
     flex-direction: column;

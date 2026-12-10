@@ -26,7 +26,7 @@ export class JoinLobbyPage {
         this.returnToMenuButton.textContent = "Return to Main Menu";
         this.bottomDesign.textContent = "XOxO";
 
-        this.commonContainer.classList.add("game-container");
+        this.commonContainer.classList.add("game-container", "title-height");
         this.commonContainer.classList.add("join-lobby-container");
         this.joinButton.classList.add("confirm-button");
         this.returnToMenuButton.classList.add("cancel-button");

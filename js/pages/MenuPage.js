@@ -28,7 +28,7 @@ export class MenuPage {
         this.howToPlayButton.textContent = "How to play";
         this.bottomDesign.textContent = "XOxO";
 
-        this.commonContainer.classList.add("game-container");
+        this.commonContainer.classList.add("game-container", "title-height");
         this.buttonContainer.classList.add("button-container");
         this.howToPlayButton.classList.add("cancel-button");
         this.bottomDesign.classList.add("bottom-design");
