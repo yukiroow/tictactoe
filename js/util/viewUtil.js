@@ -4,7 +4,6 @@ import { GamePage } from "../pages/GamePage.js";
 import { CreateLobbyPage } from "../pages/CreateLobbyPage.js";
 import { JoinLobbyPage } from "../pages/JoinLobbyPage.js";
 
-
 export const renderPage = (page) => {
     const commonContainer = document.getElementById("common-container");
 
