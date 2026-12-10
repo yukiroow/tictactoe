@@ -1,5 +1,8 @@
 .game-page-container {
+    max-height: 90vh;
     height: fit-content;
+    width: 40%;
+    min-width: 30rem;
     padding: 3rem 2.5rem;
     gap: 4rem;
 }
@@ -41,7 +44,7 @@
     grid-template-columns: repeat(3, 1fr);
     grid-template-rows: repeat(3, 1fr);
     align-self: center;
-    width: min(72%, 52vh);
+    width: min(72%, 30vh);
     aspect-ratio: 1;
 }
 
@@ -148,7 +151,7 @@
 @media (max-width: 768px) {
     .game-page-container {
         box-sizing: border-box;
-        height: 94vh;
+        max-height: 90vh;
         padding: 2.5rem 2rem;
         gap: 2rem;
     }
@@ -169,7 +172,7 @@
 
 @media (max-width: 480px) {
     .game-page-container {
-        height: 96vh;
+        max-height: 90vh;
         padding: 2rem 1.2rem;
         gap: 1.6rem;
     }
@@ -203,7 +206,7 @@
 
 @media (max-height: 500px) {
     .game-page-container {
-        height: 96vh;
+        max-height: 90vh;
         padding: 1.5rem 2rem;
         gap: 1.2rem;
     }
