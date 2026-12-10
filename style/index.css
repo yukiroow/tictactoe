@@ -142,7 +142,7 @@ input {
     font-family: inherit;
     font-size: 1.6rem;
     color: var(--color-text);
-    background-color: var(--color-panel);
+    background-color: transparent;
     border: 0px dashed var(--color-move-win);
     width: 10rem;
     padding: 1rem 1rem;

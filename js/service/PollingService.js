@@ -3,10 +3,10 @@ import {
     getBoardStatus,
     joinGame,
     quitLobby,
-} from "./api.js";
+} from "./fetchService.js";
 import { getLobbyCode } from "./storageService.js";
 
-export class GameManager {
+export class PollingService {
     constructor() {
         this.lobbyPollingInterval = null;
         this.boardPollingInterval = null;
@@ -74,11 +74,11 @@ export class GameManager {
 
             this.isCheckingBoardStatus = true;
 
-            let board = false;
+            let boardStatus = false;
             let requestFailed = false;
 
             try {
-                board = await getBoardStatus(getLobbyCode());
+                boardStatus = await getBoardStatus(getLobbyCode());
             } catch {
                 requestFailed = true;
             }
@@ -96,12 +96,12 @@ export class GameManager {
                 return;
             }
 
-            if (!board) {
+            if (!boardStatus) {
                 onGameNotStarted?.();
                 return;
             }
 
-            onBoardUpdate?.(board);
+            onBoardUpdate?.(boardStatus);
         };
 
         this.checkBoardStatus = checkBoardStatus;
@@ -197,58 +197,5 @@ export class GameManager {
     stopPlayAgainPolling() {
         clearInterval(this.playAgainPollingInterval);
         this.playAgainPollingInterval = null;
-    }
-
-    getWinningLine(board) {
-        const lines = [
-            [0, 1, 2],
-            [3, 4, 5],
-            [6, 7, 8],
-            [0, 3, 6],
-            [1, 4, 7],
-            [2, 5, 8],
-            [0, 4, 8],
-            [2, 4, 6],
-        ];
-        const marks = board.flat();
-
-        for (const line of lines) {
-            const [first, second, third] = line;
-
-            if (
-                marks[first] &&
-                marks[first] === marks[second] &&
-                marks[first] === marks[third]
-            ) {
-                return { winner: marks[first], line };
-            }
-        }
-
-        return null;
-    }
-
-    isDraw(board) {
-        return (
-            board.flat().every((mark) => mark !== "") &&
-            !this.getWinningLine(board)
-        );
-    }
-
-    getGameResult(board) {
-        const winningLine = this.getWinningLine(board);
-
-        if (winningLine) {
-            return {
-                winner: winningLine.winner,
-                winningLine: winningLine.line,
-                isDraw: false,
-            };
-        }
-
-        if (this.isDraw(board)) {
-            return { winner: null, winningLine: [], isDraw: true };
-        }
-
-        return null;
     }
 }

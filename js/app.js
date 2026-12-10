@@ -9,8 +9,8 @@ import { renderPage } from "./util/viewUtil.js";
 
 const init = () => {
     const mainContainerRef = document.getElementById("main-container");
-    const themeSwitcher = new ThemeSwitcher();
     const commonContainer = document.createElement("div");
+    const themeSwitcher = new ThemeSwitcher();
 
     commonContainer.id = "common-container";
 

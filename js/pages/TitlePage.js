@@ -53,10 +53,7 @@ export class TitlePage {
     setEvents() {
         this.startGame = () => {
             document.removeEventListener("keydown", this.handleKeyDown);
-            this.commonContainer.removeEventListener(
-                "click",
-                this.handleClick,
-            );
+            this.commonContainer.removeEventListener("click", this.handleClick);
             renderPage("menu");
         };
 

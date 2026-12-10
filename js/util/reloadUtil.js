@@ -1,4 +1,4 @@
-import { quitLobby } from "../service/api.js";
+import { quitLobby } from "../service/fetchService.js";
 import { showModal } from "./modalUtil.js";
 import {
     clearLobbyCode,

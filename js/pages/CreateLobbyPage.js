@@ -1,8 +1,8 @@
 import { renderPage } from "../util/viewUtil.js";
 import { showModal } from "../util/modalUtil.js";
 import { showToast } from "../util/toastUtil.js";
-import { quitLobby } from "../service/api.js";
-import { GameManager } from "../service/GameManager.js";
+import { quitLobby } from "../service/fetchService.js";
+import { PollingService } from "../service/PollingService.js";
 import { clearLobbyCode, getLobbyCode } from "../service/storageService.js";
 import { ClickableLobbyCode } from "../components/ClickableLobbyCode.js";
 
@@ -12,6 +12,7 @@ export class CreateLobbyPage {
         this.setAttributes();
         this.appendElements();
         this.setEvents();
+        this.startPolling();
     }
 
     initializeElements() {
@@ -23,7 +24,7 @@ export class CreateLobbyPage {
         this.waitingText = document.createElement("p");
         this.cancelButton = document.createElement("button");
         this.bottomDesign = document.createElement("p");
-        this.gameManager = new GameManager();
+        this.pollingService = new PollingService();
     }
 
     setAttributes() {
@@ -58,20 +59,22 @@ export class CreateLobbyPage {
                 "Cancel Lobby",
                 "You will need to create a new Lobby",
                 async () => {
-                    this.gameManager.stopLobbyPolling();
+                    this.pollingService.stopLobbyPolling();
                     await quitLobby(getLobbyCode()).catch(() => {});
                     clearLobbyCode();
                     renderPage("menu");
                 },
             );
         });
+    }
 
-        this.gameManager.startLobbyPolling(
+    startPolling() {
+        this.pollingService.startLobbyPolling(
             () => {
                 renderPage("game");
             },
             () => {
-                this.gameManager.stopLobbyPolling();
+                this.pollingService.stopLobbyPolling();
                 clearLobbyCode();
                 showToast("Connection to server lost");
                 renderPage("menu");

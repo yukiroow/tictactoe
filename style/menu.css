@@ -51,7 +51,7 @@
     position: absolute;
     bottom: 1rem;
     right: 1rem;
-    color: var(--color-highlight);
+    color: var(--color-text);
 }
 
 @media (max-width: 768px) {
@@ -59,8 +59,14 @@
         box-sizing: border-box;
         width: 92vw;
         min-width: 0;
-        height: 92vh;
+        height: 80vh;
         padding: 2rem 1.5rem;
+    }
+
+    .title-height {
+        width: 30vw;
+        min-width: 35rem;
+        height: fit-content;
     }
 
     .button-container button {
@@ -76,8 +82,14 @@
 @media (max-width: 480px) {
     .game-container {
         width: 94vw;
-        height: 94vh;
+        height: 80vh;
         padding: 1.5rem 1.2rem;
+    }
+    
+    .title-height {
+        width: 30vw;
+        min-width: 35rem;
+        height: fit-content;
     }
 
     .button-container button {

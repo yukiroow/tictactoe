@@ -1,34 +1,32 @@
 import { parseRawBoard } from "../util/boardUtil.js";
 import { generateLobbyCode } from "../util/codeUtil.js";
 import { saveLobbyCodeToStorage, savePlayerRole } from "./storageService.js";
+import { APP_CONFIG } from "../core/config.js";
 
-const API_URL = "http://localhost:8080/TicTacToeServer/tictactoeserver";
+const { HOST, PORT, DOMAIN, RESOURCE } = APP_CONFIG;
 
-export const createGame = async (existingCode) => {
-    const reusedCode =
-        typeof existingCode === "string" && existingCode.trim()
-            ? existingCode.trim()
-            : null;
+const API_URL = `${HOST}:${PORT}/${DOMAIN}/${RESOURCE}`;
 
-    for (let attempt = 0; attempt < 5; attempt++) {
-        const code = reusedCode ?? generateLobbyCode();
+export const createGame = async (existingCode = "") => {
+    const reusedCode = existingCode.trim();
 
-        const response = await fetch(
-            `${API_URL}/createGame?key=${encodeURIComponent(code)}`,
-        );
-        const created = (await response.text()).trim();
+    const code = reusedCode ? reusedCode : generateLobbyCode();
 
-        if (created === "X") {
-            saveLobbyCodeToStorage(code);
-            savePlayerRole("X");
-            return true;
-        }
+    const response = await fetch(
+        `${API_URL}/createGame?key=${encodeURIComponent(code)}`,
+    );
+    const created = (await response.text()).trim();
 
-        if (reusedCode && created === "O") {
-            saveLobbyCodeToStorage(code);
-            savePlayerRole("O");
-            return "O";
-        }
+    if (created === "X") {
+        saveLobbyCodeToStorage(code);
+        savePlayerRole("X");
+        return true;
+    }
+
+    if (reusedCode && created === "O") {
+        saveLobbyCodeToStorage(code);
+        savePlayerRole("O");
+        return "O";
     }
 
     return false;

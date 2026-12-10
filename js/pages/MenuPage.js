@@ -1,6 +1,6 @@
 import { showHelpModal } from "../util/modalUtil.js";
 import { renderPage } from "../util/viewUtil.js";
-import { createGame } from "../service/api.js";
+import { createGame } from "../service/fetchService.js";
 import { showToast } from "../util/toastUtil.js";
 import { Spinner } from "../components/Spinner.js";
 export class MenuPage {
@@ -49,10 +49,7 @@ export class MenuPage {
 
     setEvents() {
         this.removeEscapeListener = () => {
-            document.removeEventListener(
-                "keydown",
-                this.handleEscapeKeyDown,
-            );
+            document.removeEventListener("keydown", this.handleEscapeKeyDown);
         };
 
         this.handleEscapeKeyDown = (event) => {

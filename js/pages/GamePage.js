@@ -6,8 +6,8 @@ import {
     getBoardStatus,
     makeMove,
     quitLobby,
-} from "../service/api.js";
-import { GameManager } from "../service/GameManager.js";
+} from "../service/fetchService.js";
+import { PollingService } from "../service/PollingService.js";
 import {
     clearLobbyCode,
     getLobbyCode,
@@ -19,13 +19,16 @@ import { Scoreboard } from "../components/Scoreboard.js";
 import { GameTile } from "../components/GameTile.js";
 import { ClickableLobbyCode } from "../components/ClickableLobbyCode.js";
 import { getRandomOSVG, getRandomXSVG } from "../util/assetUtil.js";
+import { getGameResult } from "../util/boardUtil.js";
 
 export class GamePage {
     constructor() {
         this.initializeElements();
         this.setAttributes();
         this.appendElements();
+        this.renderInitialState();
         this.setEvents();
+        this.startGame();
     }
 
     initializeElements() {
@@ -45,7 +48,7 @@ export class GamePage {
         this.playAgainAccepted = false;
         this.isWaitingForOpponent = false;
         this.gameNotStartedPolls = 0;
-        this.gameManager = new GameManager();
+        this.pollingService = new PollingService();
         this.isMakingMove = false;
     }
 
@@ -79,6 +82,50 @@ export class GamePage {
     setEvents() {
         const role = getPlayerRole();
 
+        this.gameTiles.forEach((gameTile) => {
+            gameTile.container.addEventListener("click", () => {
+                this.gameTileClickEvent(role, gameTile);
+            });
+        });
+
+        this.leaveGameButton.addEventListener("click", () => {
+            if (role === "SPECTATOR") {
+                showModal(
+                    "Leave Game",
+                    "You will need to re-enter the Lobby Code to spectate again.",
+                    () => {
+                        const scores = getLobbyScores();
+
+                        this.pollingService.stopBoardPolling();
+                        clearLobbyCode();
+                        renderPage("menu");
+                        this.showFinalScore(scores);
+                    },
+                    "You have left the lobby",
+                );
+                return;
+            }
+
+            showModal(
+                "Leave Game",
+                "You will need to create a new Lobby",
+                async () => {
+                    const scores = getLobbyScores();
+
+                    this.pollingService.stopPlayAgainPolling();
+                    this.pollingService.stopBoardPolling();
+                    await quitLobby(getLobbyCode()).catch(() => {});
+                    clearLobbyCode();
+                    renderPage("menu");
+                    this.showFinalScore(scores);
+                },
+            );
+        });
+    }
+
+    renderInitialState() {
+        const role = getPlayerRole();
+
         if (role === "X") {
             showToast("Joined the lobby as X");
         } else if (role === "O") {
@@ -98,88 +145,15 @@ export class GamePage {
                 `url("${getRandomOSVG()}")`,
             );
         }
+    }
 
-        this.gameTiles.forEach((gameTile) => {
-            gameTile.container.addEventListener("click", async () => {
-                if (this.isMakingMove || (role !== "X" && role !== "O")) {
-                    return;
-                }
-
-                const currentTurn = this.boardStatus
-                    ? this.getCurrentTurn(this.boardStatus)
-                    : "X";
-
-                if (currentTurn !== role) {
-                    return;
-                }
-
-                const yPosition = Math.floor(gameTile.position / 3);
-                const xPosition = gameTile.position % 3;
-
-                this.isMakingMove = true;
-
-                try {
-                    const moved = await makeMove(
-                        getLobbyCode(),
-                        role,
-                        yPosition,
-                        xPosition,
-                    );
-
-                    if (!moved) {
-                        showToast("This tile is already taken");
-                        return;
-                    }
-
-                    await this.gameManager.checkBoardStatus();
-                } catch {
-                    showToast("Failed to make a move");
-                } finally {
-                    this.isMakingMove = false;
-                }
-            });
-        });
-
-        this.leaveGameButton.addEventListener("click", () => {
-            if (role === "SPECTATOR") {
-                showModal(
-                    "Leave Game",
-                    "You will need to re-enter the Lobby Code to spectate again.",
-                    () => {
-                        const scores = getLobbyScores();
-
-                        this.gameManager.stopBoardPolling();
-                        clearLobbyCode();
-                        renderPage("menu");
-                        this.showFinalScore(scores);
-                    },
-                    "You have left the lobby",
-                );
-                return;
-            }
-
-            showModal(
-                "Leave Game",
-                "You will need to create a new Lobby",
-                async () => {
-                    const scores = getLobbyScores();
-
-                    this.gameManager.stopPlayAgainPolling();
-                    this.gameManager.stopBoardPolling();
-                    await quitLobby(getLobbyCode()).catch(() => {});
-                    clearLobbyCode();
-                    renderPage("menu");
-                    this.showFinalScore(scores);
-                },
-            );
-        });
-
+    startGame() {
         this.updateTurnText();
         this.startBoardPolling();
     }
 
     startBoardPolling() {
-        this.gameManager.startBoardPolling(
+        this.pollingService.startBoardPolling(
             (board) => {
                 this.gameNotStartedPolls = 0;
                 this.boardStatus = board;
@@ -194,12 +168,51 @@ export class GamePage {
         );
     }
 
+    showPlayAgainModal(result) {
+        const role = getPlayerRole();
+        const resultText = result.isDraw
+            ? "It's a draw!"
+            : `${result.winner} wins!`;
+
+        if (role === "X") {
+            showModal(
+                "Play Again",
+                `${resultText} Do you want to play again?`,
+                this.playerXPlayAgainCallback,
+                "",
+                () => {
+                    this.handlePlayAgainDeclined();
+                },
+            );
+        } else if (role === "O") {
+            showModal(
+                "Play Again",
+                `${resultText} Do you want to play again?`,
+                this.playerOPlayAgainCallback,
+                "",
+                () => {
+                    this.handlePlayAgainDeclined();
+                },
+            );
+        }
+    }
+
+    renderBoard(board) {
+        board.forEach((row, yPosition) => {
+            row.forEach((mark, xPosition) => {
+                this.gameTiles[yPosition * 3 + xPosition].setMark(mark);
+            });
+        });
+        this.updateTurnText(board);
+        this.applyGameResult(board);
+    }
+
     handleLobbyEnded(message = "Lobby has been terminated") {
         const scores = getLobbyScores();
 
-        this.gameManager.stopPlayAgainPolling();
-        this.gameManager.stopLobbyPolling();
-        this.gameManager.stopBoardPolling();
+        this.pollingService.stopPlayAgainPolling();
+        this.pollingService.stopLobbyPolling();
+        this.pollingService.stopBoardPolling();
         document.querySelector(".modal-container")?.remove();
         document.querySelector(".modal-background")?.remove();
         clearLobbyCode();
@@ -221,8 +234,8 @@ export class GamePage {
     async handlePlayAgainDeclined() {
         const scores = getLobbyScores();
 
-        this.gameManager.stopPlayAgainPolling();
-        this.gameManager.stopBoardPolling();
+        this.pollingService.stopPlayAgainPolling();
+        this.pollingService.stopBoardPolling();
         await quitLobby(getLobbyCode()).catch(() => {});
         clearLobbyCode();
         showToast("Lobby has been terminated");
@@ -252,18 +265,8 @@ export class GamePage {
         }
     }
 
-    renderBoard(board) {
-        board.forEach((row, yPosition) => {
-            row.forEach((mark, xPosition) => {
-                this.gameTiles[yPosition * 3 + xPosition].setMark(mark);
-            });
-        });
-        this.updateTurnText(board);
-        this.applyGameResult(board);
-    }
-
     applyGameResult(board) {
-        const result = this.gameManager.getGameResult(board);
+        const result = getGameResult(board);
 
         if (!result) {
             if (board.flat().every((mark) => !mark)) {
@@ -305,35 +308,6 @@ export class GamePage {
         }
     }
 
-    showPlayAgainModal(result) {
-        const role = getPlayerRole();
-        const resultText = result.isDraw
-            ? "It's a draw!"
-            : `${result.winner} wins!`;
-
-        if (role === "X") {
-            showModal(
-                "Play Again",
-                `${resultText} Do you want to play again?`,
-                this.playerXPlayAgainCallback,
-                "",
-                () => {
-                    this.handlePlayAgainDeclined();
-                },
-            );
-        } else if (role === "O") {
-            showModal(
-                "Play Again",
-                `${resultText} Do you want to play again?`,
-                this.playerOPlayAgainCallback,
-                "",
-                () => {
-                    this.handlePlayAgainDeclined();
-                },
-            );
-        }
-    }
-
     getCurrentTurn(board) {
         const marks = board.flat();
         const xCount = marks.filter((mark) => mark === "X").length;
@@ -356,8 +330,47 @@ export class GamePage {
         });
     }
 
+    gameTileClickEvent = async (role, gameTile) => {
+        if (this.isMakingMove || (role !== "X" && role !== "O")) {
+            return;
+        }
+
+        const currentTurn = this.boardStatus
+            ? this.getCurrentTurn(this.boardStatus)
+            : "X";
+
+        if (currentTurn !== role) {
+            return;
+        }
+
+        const yPosition = Math.floor(gameTile.position / 3);
+        const xPosition = gameTile.position % 3;
+
+        this.isMakingMove = true;
+
+        try {
+            const moved = await makeMove(
+                getLobbyCode(),
+                role,
+                yPosition,
+                xPosition,
+            );
+
+            if (!moved) {
+                showToast("This tile is already taken");
+                return;
+            }
+
+            await this.pollingService.checkBoardStatus();
+        } catch {
+            showToast("Failed to make a move");
+        } finally {
+            this.isMakingMove = false;
+        }
+    };
+
     playerXPlayAgainCallback = async () => {
-        this.gameManager.stopBoardPolling();
+        this.pollingService.stopBoardPolling();
 
         const code = getLobbyCode();
         const scores = getLobbyScores();
@@ -398,7 +411,7 @@ export class GamePage {
 
         this.turnText.textContent = "waiting for the other player";
         this.isWaitingForOpponent = true;
-        this.gameManager.startLobbyPolling(
+        this.pollingService.startLobbyPolling(
             () => {
                 this.boardStatus = null;
                 this.roundEnded = false;
@@ -418,11 +431,11 @@ export class GamePage {
 
     playerOPlayAgainCallback = () => {
         this.playAgainAccepted = true;
-        this.gameManager.stopBoardPolling();
+        this.pollingService.stopBoardPolling();
         this.turnText.textContent = "waiting for the other player";
-        this.gameManager.startPlayAgainPolling(
+        this.pollingService.startPlayAgainPolling(
             () => {
-                this.gameManager.stopBoardPolling();
+                this.pollingService.stopBoardPolling();
                 renderPage("game");
             },
             () => {

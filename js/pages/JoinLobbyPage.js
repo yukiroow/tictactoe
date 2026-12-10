@@ -1,6 +1,6 @@
 import { JoinLobbyField } from "../components/JoinLobbyField.js";
 import { renderPage } from "../util/viewUtil.js";
-import { joinGame } from "../service/api.js";
+import { joinGame } from "../service/fetchService.js";
 import { showToast } from "../util/toastUtil.js";
 
 export class JoinLobbyPage {
@@ -9,6 +9,7 @@ export class JoinLobbyPage {
         this.setAttributes();
         this.appendElements();
         this.setEvents();
+        this.joinLobbyField.focusFirstInput();
     }
 
     initializeElements() {
@@ -70,6 +71,5 @@ export class JoinLobbyPage {
         this.returnToMenuButton.addEventListener("click", () => {
             renderPage("menu");
         });
-        this.joinLobbyField.focusFirstInput();
     }
 }
