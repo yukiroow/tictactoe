@@ -1,5 +1,5 @@
 import { renderPage } from "../util/viewUtil.js";
-import { showModal } from "../util/modalUtil.js";
+import { showFinalScoreModal, showModal } from "../util/modalUtil.js";
 import { showToast } from "../util/toastUtil.js";
 import {
     createGame,
@@ -43,6 +43,7 @@ export class GamePage {
         this.boardStatus = null;
         this.roundEnded = false;
         this.playAgainAccepted = false;
+        this.isWaitingForOpponent = false;
         this.gameNotStartedPolls = 0;
         this.gameManager = new GameManager();
         this.isMakingMove = false;
@@ -145,9 +146,12 @@ export class GamePage {
                     "Leave Game",
                     "You will need to re-enter the Lobby Code to spectate again.",
                     () => {
+                        const scores = getLobbyScores();
+
                         this.gameManager.stopBoardPolling();
                         clearLobbyCode();
                         renderPage("menu");
+                        this.showFinalScore(scores);
                     },
                     "You have left the lobby",
                 );
@@ -158,11 +162,14 @@ export class GamePage {
                 "Leave Game",
                 "You will need to create a new Lobby",
                 async () => {
+                    const scores = getLobbyScores();
+
                     this.gameManager.stopPlayAgainPolling();
                     this.gameManager.stopBoardPolling();
                     await quitLobby(getLobbyCode()).catch(() => {});
                     clearLobbyCode();
                     renderPage("menu");
+                    this.showFinalScore(scores);
                 },
             );
         });
@@ -188,6 +195,8 @@ export class GamePage {
     }
 
     handleLobbyEnded(message = "Lobby has been terminated") {
+        const scores = getLobbyScores();
+
         this.gameManager.stopPlayAgainPolling();
         this.gameManager.stopLobbyPolling();
         this.gameManager.stopBoardPolling();
@@ -196,19 +205,29 @@ export class GamePage {
         clearLobbyCode();
         showToast(message);
         renderPage("menu");
+        this.showFinalScore(scores);
     }
 
     handleConnectionLost() {
         this.handleLobbyEnded("Connection to server lost");
     }
 
+    showFinalScore(scores) {
+        if (!this.playAgainAccepted && !this.isWaitingForOpponent) {
+            showFinalScoreModal(scores);
+        }
+    }
+
     async handlePlayAgainDeclined() {
+        const scores = getLobbyScores();
+
         this.gameManager.stopPlayAgainPolling();
         this.gameManager.stopBoardPolling();
         await quitLobby(getLobbyCode()).catch(() => {});
         clearLobbyCode();
         showToast("Lobby has been terminated");
         renderPage("menu");
+        this.showFinalScore(scores);
     }
 
     handleGameNotStarted() {
@@ -300,6 +319,7 @@ export class GamePage {
                     this.gameManager.stopBoardPolling();
 
                     const code = getLobbyCode();
+                    const scores = getLobbyScores();
 
                     let existingBoard = true;
 
@@ -313,6 +333,7 @@ export class GamePage {
                         clearLobbyCode();
                         showToast("Lobby has been terminated");
                         renderPage("menu");
+                        this.showFinalScore(scores);
                         return;
                     }
 
@@ -330,16 +351,19 @@ export class GamePage {
                         clearLobbyCode();
                         showToast("Failed to create lobby, please try again");
                         renderPage("menu");
+                        this.showFinalScore(scores);
                         return;
                     }
 
                     this.turnText.textContent =
                         "waiting for the other player";
+                    this.isWaitingForOpponent = true;
                     this.gameManager.startLobbyPolling(
                         () => {
                             this.boardStatus = null;
                             this.roundEnded = false;
                             this.playAgainAccepted = false;
+                            this.isWaitingForOpponent = false;
                             this.gameNotStartedPolls = 0;
                             this.renderBoard(
                                 Array.from({ length: 3 }, () =>

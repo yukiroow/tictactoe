@@ -69,6 +69,21 @@ body {
     overflow-y: hidden;
 }
 
+#common-container {
+    box-sizing: border-box;
+    border-radius: 8px;
+    transition:
+        width 0.35s ease,
+        height 0.35s ease,
+        min-width 0.35s ease,
+        padding 0.35s ease;
+}
+
+[data-theme="light"] #common-container {
+    border: 2px solid var(--color-text);
+    box-shadow: 1rem 1rem 0 var(--color-grid);
+}
+
 h1,
 h2,
 h3,

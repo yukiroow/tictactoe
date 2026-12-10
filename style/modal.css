@@ -34,6 +34,7 @@
     width: 40vw;
     padding: 2rem 2rem;
     background-color: var(--color-panel);
+    border: 0.5px dashed var(--color-text);
     border-radius: 8px;
     animation: slideInBottom 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
@@ -128,6 +129,125 @@
 .help-modal .confirm-button:hover {
     width: 100%;
     font-size: 1.7rem;
+}
+
+.final-score-modal {
+    align-items: center;
+    text-align: center;
+}
+
+.final-score-title {
+    font-size: 3rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.final-score-result {
+    font-size: 2.2rem;
+    font-style: italic;
+}
+
+.final-score-board {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    box-sizing: border-box;
+    width: 100%;
+    padding: 1.5rem 1rem;
+    border-top: 1px dashed var(--color-grid);
+    border-bottom: 1px dashed var(--color-grid);
+}
+
+.final-score-player {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 10rem;
+}
+
+.final-score-mark {
+    display: block;
+    width: 5rem;
+    height: 5rem;
+    background-color: var(--color-text);
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    -webkit-mask-position: center;
+    mask-position: center;
+    -webkit-mask-size: contain;
+    mask-size: contain;
+}
+
+.final-score-value {
+    font-family: "GiveYouGlory";
+    font-size: 7rem;
+    line-height: 1;
+}
+
+.final-score-divider {
+    font-family: "GiveYouGlory";
+    font-size: 5rem;
+    line-height: 1;
+    color: var(--color-grid);
+}
+
+.final-score-player.is-winner .final-score-value {
+    color: var(--color-move-win);
+    animation: finalScorePop 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.final-score-player.is-winner .final-score-mark {
+    background-color: var(--color-move-win);
+}
+
+.modal .final-score-actions {
+    justify-content: center;
+    width: 100%;
+}
+
+.final-score-actions .confirm-button {
+    width: 14rem;
+}
+
+.final-score-actions .confirm-button:hover {
+    width: 15rem;
+}
+
+@keyframes finalScorePop {
+    0% {
+        opacity: 0;
+        transform: scale(0.6);
+    }
+
+    60% {
+        opacity: 1;
+        transform: scale(1.15);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+@media (max-width: 480px) {
+    .final-score-title {
+        font-size: 2.4rem;
+    }
+
+    .final-score-player {
+        min-width: 7.5rem;
+    }
+
+    .final-score-mark {
+        width: 4.5rem;
+        height: 4.5rem;
+    }
+
+    .final-score-value {
+        font-size: 5rem;
+    }
 }
 
 @media (max-width: 768px) {

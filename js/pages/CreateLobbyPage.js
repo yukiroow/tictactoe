@@ -35,7 +35,7 @@ export class CreateLobbyPage {
         this.cancelButton.textContent = "Cancel Lobby";
         this.bottomDesign.textContent = "XOxO";
 
-        this.commonContainer.classList.add("game-container");
+        this.commonContainer.classList.add("game-container", "title-height");
         this.commonContainer.classList.add("create-lobby-container");
         this.lobbyStatusContainer.classList.add("lobby-status-container");
         this.lobbyDivider.classList.add("lobby-divider");

@@ -4,8 +4,10 @@ import { GamePage } from "../pages/GamePage.js";
 import { CreateLobbyPage } from "../pages/CreateLobbyPage.js";
 import { JoinLobbyPage } from "../pages/JoinLobbyPage.js";
 
+
 export const renderPage = (page) => {
     const commonContainer = document.getElementById("common-container");
+
     commonContainer.replaceChildren();
     commonContainer.classList = "";
 
@@ -22,11 +24,9 @@ export const renderPage = (page) => {
             new GamePage();
             break;
         case "createLobby":
-            zoomBackgroundIn();
             new CreateLobbyPage();
             break;
         case "joinLobby":
-            zoomBackgroundIn();
             new JoinLobbyPage();
             break;
     }
