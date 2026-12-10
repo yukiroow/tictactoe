@@ -1,6 +1,8 @@
-# TicTacToe Project
+# XOxO
 
-This repository contains my TicTacToe project implementation for the UX/UI training module.
+**The Tic-Tac-Toe project**
+
+This repository contains my vanilla JavaScript TicTacToe project implementation for the UX/UI training module.
 
 ## Getting Started
 
