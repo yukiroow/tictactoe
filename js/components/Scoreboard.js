@@ -24,7 +24,6 @@ export class Scoreboard {
         const xSVG = getRandomXSVG();
         const oSVG = getRandomOSVG();
 
-        this.xMark.style.webkitMaskImage = `url("${xSVG}")`;
         this.xMark.style.maskImage = `url("${xSVG}")`;
         this.xMark.setAttribute("role", "img");
         this.xMark.setAttribute("aria-label", "X player");
@@ -32,7 +31,6 @@ export class Scoreboard {
 
         this.xWins.textContent = `${scores.X} wins`;
         this.oWins.textContent = `${scores.O} wins`;
-        this.oMark.style.webkitMaskImage = `url("${oSVG}")`;
         this.oMark.style.maskImage = `url("${oSVG}")`;
         this.oMark.setAttribute("role", "img");
         this.oMark.setAttribute("aria-label", "O player");

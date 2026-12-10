@@ -1,9 +1,6 @@
 import { parseRawBoard } from "../util/boardUtil.js";
 import { generateLobbyCode } from "../util/codeUtil.js";
-import {
-    saveLobbyCodeToStorage,
-    savePlayerRole,
-} from "./storageService.js";
+import { saveLobbyCodeToStorage, savePlayerRole } from "./storageService.js";
 
 const API_URL = "http://localhost:8080/TicTacToeServer/tictactoeserver";
 

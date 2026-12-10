@@ -43,7 +43,6 @@ export class GameTile {
         );
 
         if (mark !== "X" && mark !== "O") {
-            this.markElement.style.webkitMaskImage = "";
             this.markElement.style.maskImage = "";
             this.markElement.style.backgroundColor = "transparent";
             this.container.setAttribute(
@@ -55,7 +54,6 @@ export class GameTile {
 
         const svg = mark === "X" ? getRandomXSVG() : getRandomOSVG();
 
-        this.markElement.style.webkitMaskImage = `url("${svg}")`;
         this.markElement.style.maskImage = `url("${svg}")`;
         this.markElement.style.backgroundColor = "var(--color-text)";
         this.container.setAttribute(

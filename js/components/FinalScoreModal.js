@@ -25,14 +25,12 @@ export class FinalScoreModal {
         this.xPlayerContainer = document.createElement("div");
         this.xMark = document.createElement("span");
         this.xValue = document.createElement("p");
-        this.xLabel = document.createElement("p");
 
         this.divider = document.createElement("div");
 
         this.oPlayerContainer = document.createElement("div");
         this.oMark = document.createElement("span");
         this.oValue = document.createElement("p");
-        this.oLabel = document.createElement("p");
 
         this.closeButton = document.createElement("button");
         this.modalBackground = document.createElement("div");
@@ -51,21 +49,17 @@ export class FinalScoreModal {
         const xSVG = getRandomXSVG();
         const oSVG = getRandomOSVG();
 
-        this.xMark.style.webkitMaskImage = `url("${xSVG}")`;
         this.xMark.style.maskImage = `url("${xSVG}")`;
         this.xMark.setAttribute("role", "img");
         this.xMark.setAttribute("aria-label", "X player");
 
-        this.oMark.style.webkitMaskImage = `url("${oSVG}")`;
         this.oMark.style.maskImage = `url("${oSVG}")`;
         this.oMark.setAttribute("role", "img");
         this.oMark.setAttribute("aria-label", "O player");
 
         this.xValue.textContent = `${this.scores.X}`;
-        this.xLabel.textContent = "X";
         this.divider.textContent = ":";
         this.oValue.textContent = `${this.scores.O}`;
-        this.oLabel.textContent = "O";
         this.closeButton.textContent = "OK";
 
         this.modalContainer.classList.add("modal-container");
@@ -80,8 +74,6 @@ export class FinalScoreModal {
         this.oMark.classList.add("final-score-mark");
         this.xValue.classList.add("final-score-value");
         this.oValue.classList.add("final-score-value");
-        this.xLabel.classList.add("final-score-label");
-        this.oLabel.classList.add("final-score-label");
         this.divider.classList.add("final-score-divider");
         this.actions.classList.add("actions", "final-score-actions");
         this.closeButton.classList.add("confirm-button");
@@ -95,8 +87,8 @@ export class FinalScoreModal {
     }
 
     appendElements() {
-        this.xPlayerContainer.append(this.xMark, this.xValue, this.xLabel);
-        this.oPlayerContainer.append(this.oMark, this.oValue, this.oLabel);
+        this.xPlayerContainer.append(this.xValue, this.xMark);
+        this.oPlayerContainer.append(this.oValue, this.oMark);
         this.scoreboard.append(
             this.xPlayerContainer,
             this.divider,

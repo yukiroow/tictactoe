@@ -18,8 +18,7 @@ export const catchReloadEvent = (event) => {
 export const catchRefreshShortcut = (event) => {
     const isRefreshShortcut =
         event.key === "F5" ||
-        ((event.ctrlKey || event.metaKey) &&
-            event.key.toLowerCase() === "r");
+        ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "r");
 
     if (!isRefreshShortcut || !getLobbyCode()) {
         return;

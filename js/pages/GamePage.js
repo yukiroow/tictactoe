@@ -315,68 +315,7 @@ export class GamePage {
             showModal(
                 "Play Again",
                 `${resultText} Do you want to play again?`,
-                async () => {
-                    this.gameManager.stopBoardPolling();
-
-                    const code = getLobbyCode();
-                    const scores = getLobbyScores();
-
-                    let existingBoard = true;
-
-                    try {
-                        existingBoard = await getBoardStatus(code);
-                    } catch {
-                        existingBoard = true;
-                    }
-
-                    if (!existingBoard) {
-                        clearLobbyCode();
-                        showToast("Lobby has been terminated");
-                        renderPage("menu");
-                        this.showFinalScore(scores);
-                        return;
-                    }
-
-                    await quitLobby(code).catch(() => {});
-
-                    let recreated = false;
-
-                    try {
-                        recreated = await createGame(code);
-                    } catch {
-                        recreated = false;
-                    }
-
-                    if (!recreated) {
-                        clearLobbyCode();
-                        showToast("Failed to create lobby, please try again");
-                        renderPage("menu");
-                        this.showFinalScore(scores);
-                        return;
-                    }
-
-                    this.turnText.textContent =
-                        "waiting for the other player";
-                    this.isWaitingForOpponent = true;
-                    this.gameManager.startLobbyPolling(
-                        () => {
-                            this.boardStatus = null;
-                            this.roundEnded = false;
-                            this.playAgainAccepted = false;
-                            this.isWaitingForOpponent = false;
-                            this.gameNotStartedPolls = 0;
-                            this.renderBoard(
-                                Array.from({ length: 3 }, () =>
-                                    Array(3).fill(""),
-                                ),
-                            );
-                            this.startBoardPolling();
-                        },
-                        () => {
-                            this.handleConnectionLost();
-                        },
-                    );
-                },
+                this.playerXPlayAgainCallback,
                 "",
                 () => {
                     this.handlePlayAgainDeclined();
@@ -386,21 +325,7 @@ export class GamePage {
             showModal(
                 "Play Again",
                 `${resultText} Do you want to play again?`,
-                () => {
-                    this.playAgainAccepted = true;
-                    this.gameManager.stopBoardPolling();
-                    this.turnText.textContent =
-                        "waiting for the other player";
-                    this.gameManager.startPlayAgainPolling(
-                        () => {
-                            this.gameManager.stopBoardPolling();
-                            renderPage("game");
-                        },
-                        () => {
-                            this.handleLobbyEnded();
-                        },
-                    );
-                },
+                this.playerOPlayAgainCallback,
                 "",
                 () => {
                     this.handlePlayAgainDeclined();
@@ -430,4 +355,79 @@ export class GamePage {
             gameTile.container.disabled = !isPlayerTurn;
         });
     }
+
+    playerXPlayAgainCallback = async () => {
+        this.gameManager.stopBoardPolling();
+
+        const code = getLobbyCode();
+        const scores = getLobbyScores();
+
+        let existingBoard = true;
+
+        try {
+            existingBoard = await getBoardStatus(code);
+        } catch {
+            existingBoard = true;
+        }
+
+        if (!existingBoard) {
+            clearLobbyCode();
+            showToast("Lobby has been terminated");
+            renderPage("menu");
+            this.showFinalScore(scores);
+            return;
+        }
+
+        await quitLobby(code).catch(() => {});
+
+        let recreated = false;
+
+        try {
+            recreated = await createGame(code);
+        } catch {
+            recreated = false;
+        }
+
+        if (!recreated) {
+            clearLobbyCode();
+            showToast("Failed to create lobby, please try again");
+            renderPage("menu");
+            this.showFinalScore(scores);
+            return;
+        }
+
+        this.turnText.textContent = "waiting for the other player";
+        this.isWaitingForOpponent = true;
+        this.gameManager.startLobbyPolling(
+            () => {
+                this.boardStatus = null;
+                this.roundEnded = false;
+                this.playAgainAccepted = false;
+                this.isWaitingForOpponent = false;
+                this.gameNotStartedPolls = 0;
+                this.renderBoard(
+                    Array.from({ length: 3 }, () => Array(3).fill("")),
+                );
+                this.startBoardPolling();
+            },
+            () => {
+                this.handleConnectionLost();
+            },
+        );
+    };
+
+    playerOPlayAgainCallback = () => {
+        this.playAgainAccepted = true;
+        this.gameManager.stopBoardPolling();
+        this.turnText.textContent = "waiting for the other player";
+        this.gameManager.startPlayAgainPolling(
+            () => {
+                this.gameManager.stopBoardPolling();
+                renderPage("game");
+            },
+            () => {
+                this.handleLobbyEnded();
+            },
+        );
+    };
 }

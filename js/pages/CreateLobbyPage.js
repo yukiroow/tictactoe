@@ -3,10 +3,7 @@ import { showModal } from "../util/modalUtil.js";
 import { showToast } from "../util/toastUtil.js";
 import { quitLobby } from "../service/api.js";
 import { GameManager } from "../service/GameManager.js";
-import {
-    clearLobbyCode,
-    getLobbyCode,
-} from "../service/storageService.js";
+import { clearLobbyCode, getLobbyCode } from "../service/storageService.js";
 import { ClickableLobbyCode } from "../components/ClickableLobbyCode.js";
 
 export class CreateLobbyPage {
